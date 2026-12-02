@@ -7,7 +7,6 @@ import { HeroSection } from '../components/public/HeroSection';
 import { CatalogoSection } from '../components/public/CatalogoSection';
 import { ModalProducto } from '../components/public/ModalProducto';
 import { EventosSection } from '../components/public/EventosSection';
-import { ArreglosSection } from '../components/public/ArreglosSection';
 import { GarantiaSection } from '../components/public/GarantiaSection';
 import { PedidoPersonalizadoSection } from '../components/public/PedidoPersonalizadoSection';
 import { ContactoUbicacionSection } from '../components/public/ContactoUbicacionSection';
@@ -18,7 +17,6 @@ const ESTADO_INICIAL: DatosPublicosCatalogo = {
   categorias: [],
   productos: [],
   eventos: [],
-  arreglos: [],
   configuracion: {
     id: 1,
     nombre_negocio: "Cake's Gabriel",
@@ -88,33 +86,23 @@ export function HomePage() {
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
 
-        <EntradaAnimada direccion="abajo">
-          <ArreglosSection
-            arreglos={datos.arreglos}
-            whatsappNumero={numeroWhatsapp}
-            cargando={cargando}
-          />
-        </EntradaAnimada>
-
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
-
         <EntradaAnimada direccion="izquierda">
           <PedidoPersonalizadoSection whatsappNumero={numeroWhatsapp} />
         </EntradaAnimada>
 
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
+        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
 
         <EntradaAnimada direccion="derecha">
           <ContactoUbicacionSection configuracion={datos.configuracion} />
         </EntradaAnimada>
 
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="glaseado" />
+        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
 
         <EntradaAnimada direccion="abajo">
           <GarantiaSection />
         </EntradaAnimada>
 
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#3B1E12" variante="glaseado" />
+        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#3B1E12" variante="glaseado" />
       </main>
 
       <FooterPublico configuracion={datos.configuracion} />

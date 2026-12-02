@@ -3,8 +3,8 @@ export type EstadoDisponibilidad = 'disponible' | 'agotado' | 'no_disponible';
 export interface Categoria {
   id: string;
   nombre: string;
-  slug: string;
   orden: number;
+  created_at?: string;
 }
 
 export interface ProductoVariante {
@@ -23,8 +23,9 @@ export interface Producto {
   descripcion: string;
   imagen_url: string | null;
   activo: boolean;
+  created_at?: string;
   categorias?: Categoria | null;
-  producto_variantes: ProductoVariante[];
+  producto_variantes?: ProductoVariante[];
 }
 
 export interface Evento {
@@ -33,7 +34,8 @@ export interface Evento {
   resumen: string;
   detalles: string;
   imagen_url: string | null;
-  orden: number;
+  activo: boolean;
+  created_at?: string;
 }
 
 export interface Arreglo {
@@ -41,9 +43,10 @@ export interface Arreglo {
   titulo: string;
   descripcion: string;
   precio_referencia: number | null;
-  estado: EstadoDisponibilidad;
   imagen_url: string | null;
-  orden: number;
+  estado: EstadoDisponibilidad;
+  activo: boolean;
+  created_at?: string;
 }
 
 export interface ConfiguracionNegocio {

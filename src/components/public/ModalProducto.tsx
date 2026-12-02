@@ -183,15 +183,6 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
                   </p>
                 )}
               </div>
-
-              <div className="rounded-xl bg-[#F5EAE0]/80 border border-[#3B1E12]/25 p-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C3422] mb-1">
-                  Mensaje que se enviará por WhatsApp:
-                </p>
-                <p className="text-xs text-[#3B1E12] whitespace-pre-line leading-relaxed">
-                  {textoMensaje}
-                </p>
-              </div>
             </div>
           </div>
         </div>

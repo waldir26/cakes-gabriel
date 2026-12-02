@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarHeart, Sparkles, X } from 'lucide-react';
 import type { Evento } from '../../types/catalogo';
 import { crearUrlWhatsApp, mensajeConsultaServicio } from '../../utils/whatsapp';
@@ -13,12 +14,134 @@ interface EventosSectionProps {
 export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSectionProps) {
   const [eventoActivo, setEventoActivo] = useState<Evento | null>(null);
 
+  useEffect(() => {
+    if (!eventoActivo) return;
+
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlScrollBehavior = html.style.scrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+    const prevBodyScrollBehavior = body.style.scrollBehavior;
+
+    html.style.overflow = 'hidden';
+    html.style.scrollBehavior = 'auto';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.scrollBehavior = 'auto';
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+
+      window.scrollTo({
+        top: scrollY,
+        left: 0,
+        behavior: 'instant' as ScrollBehavior,
+      });
+
+      requestAnimationFrame(() => {
+        html.style.scrollBehavior = prevHtmlScrollBehavior;
+        body.style.scrollBehavior = prevBodyScrollBehavior;
+      });
+    };
+  }, [eventoActivo]);
+
   const urlWhatsappEvento = eventoActivo
     ? crearUrlWhatsApp(
         whatsappNumero,
         mensajeConsultaServicio(eventoActivo.titulo, 'Evento')
       )
     : '';
+
+  const modalPortal = eventoActivo
+    ? createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-modal-evento"
+          onClick={() => setEventoActivo(null)}
+          style={{ zIndex: 9999 }}
+          className="fixed inset-0 flex items-center justify-center bg-[#241008]/85 backdrop-blur-xs p-4 overscroll-none touch-none"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl max-h-[88dvh] flex flex-col bg-[#FDF8F2] text-[#3B1E12] rounded-[2rem] border-2 border-[#3B1E12] shadow-[6px_6px_0px_#140804] overflow-hidden touch-auto"
+          >
+            <div className="flex items-center justify-between px-5 py-4 bg-[#F5EAE0] border-b-2 border-[#3B1E12] shrink-0">
+              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E8F3FD] border border-[#3B1E12]">
+                Información de Evento
+              </span>
+              <button
+                type="button"
+                onClick={() => setEventoActivo(null)}
+                aria-label="Cerrar información del evento"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#3B1E12] text-[#3B1E12] hover:text-[#FDF8F2] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5 stroke-[2.5]" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-6 space-y-4">
+              {eventoActivo.imagen_url && (
+                <div className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0]">
+                  <img
+                    src={eventoActivo.imagen_url}
+                    alt={eventoActivo.titulo}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div>
+                <h3
+                  id="titulo-modal-evento"
+                  className="font-display font-extrabold text-2xl text-[#3B1E12]"
+                >
+                  {eventoActivo.titulo}
+                </h3>
+                <p className="text-sm font-semibold text-[#5C3422] mt-1">
+                  {eventoActivo.resumen}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border-2 border-[#3B1E12]/20 text-sm text-[#3B1E12] whitespace-pre-line leading-relaxed">
+                {eventoActivo.detalles}
+              </div>
+            </div>
+
+            <div className="px-5 py-4 bg-white border-t-2 border-[#3B1E12] shrink-0">
+              <a
+                href={urlWhatsappEvento}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]"
+              >
+                <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
+                <span>Consultar este evento por WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )
+    : null;
 
   return (
     <section id="eventos" className="bg-[#FDF8F2] py-14 md:py-20">
@@ -98,70 +221,7 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
         )}
       </div>
 
-      {eventoActivo && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-modal-evento"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#3B1E12]/70 backdrop-blur-xs p-0 sm:p-4"
-        >
-          <div className="relative w-full max-w-xl max-h-[90dvh] flex flex-col bg-[#FDF8F2] text-[#3B1E12] rounded-t-[2rem] sm:rounded-[2rem] border-t-2 sm:border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#F5EAE0] border-b-2 border-[#3B1E12]">
-              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E8F3FD] border border-[#3B1E12]">
-                Información de Evento
-              </span>
-              <button
-                type="button"
-                onClick={() => setEventoActivo(null)}
-                aria-label="Cerrar información del evento"
-                className="w-10 h-10 rounded-full bg-white hover:bg-[#3B1E12] text-[#3B1E12] hover:text-[#FDF8F2] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5 stroke-[2.5]" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto p-5 sm:p-6 space-y-4">
-              {eventoActivo.imagen_url && (
-                <div className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0]">
-                  <img
-                    src={eventoActivo.imagen_url}
-                    alt={eventoActivo.titulo}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-
-              <div>
-                <h3
-                  id="titulo-modal-evento"
-                  className="font-display font-extrabold text-2xl text-[#3B1E12]"
-                >
-                  {eventoActivo.titulo}
-                </h3>
-                <p className="text-sm font-semibold text-[#5C3422] mt-1">
-                  {eventoActivo.resumen}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border-2 border-[#3B1E12]/20 text-sm text-[#3B1E12] whitespace-pre-line leading-relaxed">
-                {eventoActivo.detalles}
-              </div>
-            </div>
-
-            <div className="px-5 py-4 bg-white border-t-2 border-[#3B1E12]">
-              <a
-                href={urlWhatsappEvento}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]"
-              >
-                <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
-                <span>Consultar este evento por WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+      {modalPortal}
     </section>
   );
 }

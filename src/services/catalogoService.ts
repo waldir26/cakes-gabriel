@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase';
 import type {
-  Arreglo,
   Categoria,
   ConfiguracionNegocio,
   Evento,
@@ -11,7 +10,6 @@ export interface DatosPublicosCatalogo {
   categorias: Categoria[];
   productos: Producto[];
   eventos: Evento[];
-  arreglos: Arreglo[];
   configuracion: ConfiguracionNegocio;
 }
 
@@ -29,7 +27,7 @@ const CONFIG_DEFAULT: ConfiguracionNegocio = {
 };
 
 export async function obtenerCatalogoPublico(): Promise<DatosPublicosCatalogo> {
-  const [catRes, prodRes, evRes, arrRes, cfgRes] = await Promise.all([
+  const [catRes, prodRes, evRes, cfgRes] = await Promise.all([
     supabase.from('categorias').select('*').order('orden', { ascending: true }),
     supabase
       .from('productos')
@@ -37,14 +35,12 @@ export async function obtenerCatalogoPublico(): Promise<DatosPublicosCatalogo> {
       .eq('activo', true)
       .order('created_at', { ascending: false }),
     supabase.from('eventos').select('*').order('orden', { ascending: true }),
-    supabase.from('arreglos').select('*').order('orden', { ascending: true }),
     supabase.from('configuracion_negocio').select('*').eq('id', 1).maybeSingle(),
   ]);
 
   if (catRes.error) throw catRes.error;
   if (prodRes.error) throw prodRes.error;
   if (evRes.error) throw evRes.error;
-  if (arrRes.error) throw arrRes.error;
 
   const productosOrdenados = ((prodRes.data as Producto[]) || []).map((prod) => ({
     ...prod,
@@ -55,7 +51,6 @@ export async function obtenerCatalogoPublico(): Promise<DatosPublicosCatalogo> {
     categorias: (catRes.data as Categoria[]) || [],
     productos: productosOrdenados,
     eventos: (evRes.data as Evento[]) || [],
-    arreglos: (arrRes.data as Arreglo[]) || [],
     configuracion: (cfgRes.data as ConfiguracionNegocio) || CONFIG_DEFAULT,
   };
 }

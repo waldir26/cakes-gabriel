@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import type { ConfiguracionNegocio } from '../../types/catalogo';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
@@ -171,12 +170,6 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
             © {anioActual} {configuracion.nombre_negocio || "Cake's Gabriel"}. Todos los derechos
             reservados.
           </p>
-          <Link
-            to="/admin"
-            className="text-[#F5EAE0]/50 hover:text-[#68A8E8] transition-colors"
-          >
-            Administración
-          </Link>
         </div>
       </div>
     </footer>

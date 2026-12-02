@@ -1,4 +1,4 @@
-import { CakeSlice, CalendarHeart, Gift, Home, MapPin } from 'lucide-react';
+import { CakeSlice, CalendarHeart, Home, MapPin } from 'lucide-react';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
 import { IconoWhatsApp } from './IconosSociales';
 
@@ -39,9 +39,6 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             <a href="#eventos" className="hover:text-[#68A8E8] transition-colors">
               Eventos
             </a>
-            <a href="#arreglos" className="hover:text-[#68A8E8] transition-colors">
-              Detalles y Arreglos
-            </a>
             <a href="#garantia" className="hover:text-[#68A8E8] transition-colors">
               Calidad
             </a>
@@ -66,7 +63,7 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
         aria-label="Navegación móvil"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDF8F2]/95 backdrop-blur-md border-t-2 border-[#3B1E12] px-2 py-1.5 shadow-[0_-4px_16px_rgba(59,30,18,0.08)]"
       >
-        <div className="grid grid-cols-5 items-center text-center">
+        <div className="grid grid-cols-4 items-center text-center">
           <a
             href="#inicio"
             className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
@@ -87,13 +84,6 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
           >
             <CalendarHeart className="w-5 h-5" />
             <span className="text-[10px] font-bold mt-0.5">Eventos</span>
-          </a>
-          <a
-            href="#arreglos"
-            className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
-          >
-            <Gift className="w-5 h-5" />
-            <span className="text-[10px] font-bold mt-0.5">Arreglos</span>
           </a>
           <a
             href="#contacto"

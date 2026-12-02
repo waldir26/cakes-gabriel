@@ -72,19 +72,19 @@ export function CatalogoSection({
   }, [productos, categoriaActiva]);
 
   return (
-    <section id="catalogo" className="bg-[#F5EAE0] py-14 md:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="catalogo" className="bg-[#F5EAE0] py-12 md:py-20">
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
         {/* Encabezado de sección */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#3B1E12] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] mb-3">
               <CakeSlice className="w-3.5 h-3.5 text-[#68A8E8]" />
               Catálogo Dulce
             </span>
-            <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#3B1E12]">
+            <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#3B1E12]">
               Nuestros productos
             </h2>
-            <p className="text-[#5C3422] text-sm sm:text-base mt-1.5 max-w-2xl">
+            <p className="text-[#5C3422] text-xs sm:text-base mt-1.5 max-w-2xl">
               Pasteles, flanes, galletas y más.{' '}
               <strong className="text-[#3B1E12] font-bold">
                 Toca cualquier producto para elegir el tamaño que desees
@@ -94,12 +94,12 @@ export function CatalogoSection({
           </div>
         </div>
 
-        {/* Filtros por categoría (carrusel táctil en móvil, fila limpia en escritorio) */}
-        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-7">
+        {/* Filtros por categoría */}
+        <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-5 sm:mb-7">
           <button
             type="button"
             onClick={() => setCategoriaActiva('todos')}
-            className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
+            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
               categoriaActiva === 'todos'
                 ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                 : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -115,7 +115,7 @@ export function CatalogoSection({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategoriaActiva(cat.id)}
-                className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
+                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
                   activa
                     ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                     : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -129,11 +129,11 @@ export function CatalogoSection({
 
         {/* Estados de carga o vacío */}
         {cargando ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
+            {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-80 rounded-3xl bg-white/70 border-2 border-[#3B1E12]/20 animate-pulse p-4"
+                className="h-64 sm:h-80 rounded-2xl sm:rounded-3xl bg-white/70 border-2 border-[#3B1E12]/20 animate-pulse p-3 sm:p-4"
               />
             ))}
           </div>
@@ -147,7 +147,7 @@ export function CatalogoSection({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
             {productosFiltrados.map((producto) => {
               const variantes = producto.producto_variantes || [];
               const precios = variantes.map((v) => v.precio);
@@ -159,10 +159,10 @@ export function CatalogoSection({
                 <article
                   key={producto.id}
                   onClick={() => onSeleccionarProducto(producto)}
-                  className="card-artesanal rounded-3xl overflow-hidden flex flex-col cursor-pointer group"
+                  className="card-artesanal rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col cursor-pointer group min-w-0"
                 >
                   {/* Fotografía */}
-                  <div className="relative aspect-[4/3] bg-[#FDF8F2] border-b-2 border-[#3B1E12] overflow-hidden">
+                  <div className="relative aspect-square sm:aspect-[4/3] bg-[#FDF8F2] border-b-2 border-[#3B1E12] overflow-hidden">
                     {producto.imagen_url ? (
                       <img
                         src={producto.imagen_url}
@@ -171,52 +171,52 @@ export function CatalogoSection({
                         loading="lazy"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-[#5C3422]">
-                        <Sparkles className="w-8 h-8 text-[#68A8E8] mb-1" />
-                        <span className="text-xs font-bold">Cake&apos;s Gabriel</span>
+                      <div className="w-full h-full flex flex-col items-center justify-center text-[#5C3422] p-2 text-center">
+                        <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-[#68A8E8] mb-1" />
+                        <span className="text-[11px] sm:text-xs font-bold">Cake&apos;s Gabriel</span>
                       </div>
                     )}
 
                     {/* Etiqueta de estado */}
                     <span
-                      className={`absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${estado.clases}`}
+                      className={`absolute top-2 left-2 sm:top-3 sm:left-3 inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold border ${estado.clases}`}
                     >
-                      <EstadoIcono className="w-3.5 h-3.5" />
-                      {estado.texto}
+                      <EstadoIcono className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                      <span className="truncate">{estado.texto}</span>
                     </span>
 
                     {/* Etiqueta de categoría */}
                     {producto.categorias?.nombre && (
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#FDF8F2] text-[#3B1E12] border border-[#3B1E12]">
+                      <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 max-w-[85%] truncate px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-[#FDF8F2] text-[#3B1E12] border border-[#3B1E12]">
                         {producto.categorias.nombre}
                       </span>
                     )}
                   </div>
 
                   {/* Información */}
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                    <div>
-                      <h3 className="font-display font-bold text-xl text-[#3B1E12] group-hover:text-[#2b6cb0] transition-colors">
+                  <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+                    <div className="min-w-0">
+                      <h3 className="font-display font-bold text-sm sm:text-xl text-[#3B1E12] group-hover:text-[#2b6cb0] transition-colors leading-snug line-clamp-1 sm:line-clamp-2">
                         {producto.nombre}
                       </h3>
-                      <p className="text-sm text-[#5C3422] mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] sm:text-sm text-[#5C3422] mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
                         {producto.descripcion}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#3B1E12]/15 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="block text-[11px] font-semibold text-[#5C3422]">
+                    <div className="pt-2.5 sm:pt-3 border-t border-[#3B1E12]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="block text-[10px] sm:text-[11px] font-semibold text-[#5C3422] truncate">
                           {variantes.length > 1
                             ? `${variantes.length} tamaños · Desde`
                             : 'Precio'}
                         </span>
-                        <span className="font-display font-extrabold text-lg text-[#3B1E12]">
+                        <span className="font-display font-extrabold text-sm sm:text-lg text-[#3B1E12]">
                           {precioMenor !== null ? formatearPrecio(precioMenor) : 'Consultar'}
                         </span>
                       </div>
 
-                      <span className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[#E8F3FD] text-[#3B1E12] text-xs font-extrabold border-2 border-[#3B1E12]">
+                      <span className="w-full sm:w-auto justify-center inline-flex items-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#E8F3FD] text-[#3B1E12] text-[11px] sm:text-xs font-extrabold border-2 border-[#3B1E12] shrink-0">
                         Elegir tamaño
                       </span>
                     </div>
