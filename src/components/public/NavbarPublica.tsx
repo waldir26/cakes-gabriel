@@ -1,5 +1,6 @@
-import { CakeSlice, CalendarHeart, Gift, Home, MapPin, MessageCircle } from 'lucide-react';
+import { CakeSlice, CalendarHeart, Gift, Home, MapPin } from 'lucide-react';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
+import { IconoWhatsApp } from './IconosSociales';
 
 interface NavbarPublicaProps {
   whatsappNumero: string;
@@ -13,7 +14,6 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
 
   return (
     <>
-      {/* CABECERA SUPERIOR (En móvil solo muestra marca compacta; en web muestra menú completo) */}
       <header className="sticky top-0 z-30 bg-[#FDF8F2]/90 backdrop-blur-md border-b-2 border-[#3B1E12]/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
           <a href="#inicio" className="flex items-center gap-3 group">
@@ -32,7 +32,6 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             </div>
           </a>
 
-          {/* Navegación exclusiva de Escritorio / Web */}
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#3B1E12]">
             <a href="#catalogo" className="hover:text-[#68A8E8] transition-colors">
               Catálogo
@@ -51,20 +50,18 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             </a>
           </nav>
 
-          {/* Botón rápido de WhatsApp */}
           <a
             href={urlWhatsappGeneral}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#3B1E12] hover:bg-[#5C3422] text-[#FDF8F2] text-xs sm:text-sm font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full border-2 border-[#3B1E12] shadow-[2px_2px_0px_#68A8E8] transition-transform active:translate-y-0.5"
           >
-            <MessageCircle className="w-4 h-4 text-[#25D366]" />
+            <IconoWhatsApp className="w-4 h-4 text-[#25D366]" />
             <span>Pedir ahora</span>
           </a>
         </div>
       </header>
 
-      {/* BARRA INFERIOR ESTILO APP NATIVA (Solo visible en móviles < 768px) */}
       <nav
         aria-label="Navegación móvil"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDF8F2]/95 backdrop-blur-md border-t-2 border-[#3B1E12] px-2 py-1.5 shadow-[0_-4px_16px_rgba(59,30,18,0.08)]"

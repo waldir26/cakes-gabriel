@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
-import { MapPin, MessageCircle } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import type { ConfiguracionNegocio } from '../../types/catalogo';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
+import {
+  IconoFacebook,
+  IconoInstagram,
+  IconoTikTok,
+  IconoWhatsApp,
+} from './IconosSociales';
 
 interface FooterPublicoProps {
   configuracion: ConfiguracionNegocio;
@@ -9,41 +15,6 @@ interface FooterPublicoProps {
 
 const MAPS_LINK_POR_DEFECTO = 'https://maps.app.goo.gl/PC635iNENEX9QXzF7';
 const FACEBOOK_POR_DEFECTO = 'https://www.facebook.com/profile.php?id=61593947443249';
-
-function IconoFacebook({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.3v2.4H8v3.2h2.7V22h2.8z" />
-    </svg>
-  );
-}
-
-function IconoInstagram({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
-
-function IconoTikTok({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.2 8.2 0 0 0 4.79 1.52V6.77a4.85 4.85 0 0 1-1.02-.08z" />
-    </svg>
-  );
-}
 
 export function FooterPublico({ configuracion }: FooterPublicoProps) {
   const anioActual = new Date().getFullYear();
@@ -61,7 +32,6 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
     <footer className="bg-[#3B1E12] text-[#FDF8F2] pt-12 pb-24 md:pb-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#FDF8F2]/15">
-          {/* Marca */}
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
               <img
@@ -84,7 +54,6 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
             </p>
           </div>
 
-          {/* Secciones */}
           <div className="md:col-span-3 space-y-2.5">
             <h3 className="font-display font-bold text-lg text-[#FDF8F2]">Explorar</h3>
             <ul className="space-y-2 text-sm text-[#F5EAE0]/80">
@@ -116,7 +85,6 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
             </ul>
           </div>
 
-          {/* Contacto y redes */}
           <div className="md:col-span-4 space-y-3">
             <h3 className="font-display font-bold text-lg text-[#FDF8F2]">Atención y redes</h3>
             <div className="space-y-2 text-sm text-[#F5EAE0]/85">
@@ -142,7 +110,7 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
                 aria-label="WhatsApp"
                 className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#25D366] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors"
               >
-                <MessageCircle className="w-5 h-5" />
+                <IconoWhatsApp className="w-5 h-5" />
               </a>
 
               <a

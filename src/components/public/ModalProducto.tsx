@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, MessageCircle, Sparkles, X, XCircle, Clock } from 'lucide-react';
+import { CheckCircle2, Sparkles, X, XCircle, Clock } from 'lucide-react';
 import type { EstadoDisponibilidad, Producto, ProductoVariante } from '../../types/catalogo';
 import { crearUrlWhatsApp, formatearPrecio, mensajePedidoProducto } from '../../utils/whatsapp';
+import { IconoWhatsApp } from './IconosSociales';
 
 interface ModalProductoProps {
   producto: Producto | null;
@@ -66,9 +67,7 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
       aria-labelledby="titulo-modal-producto"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#3B1E12]/70 backdrop-blur-xs p-0 sm:p-4"
     >
-      {/* Contenedor del modal: sin cierre por clic exterior para cumplir el bloqueo hasta pulsar X */}
       <div className="relative w-full max-w-2xl max-h-[92dvh] flex flex-col bg-[#FDF8F2] text-[#3B1E12] rounded-t-[2rem] sm:rounded-[2rem] border-t-2 sm:border-2 border-[#3B1E12] shadow-[0_-8px_30px_rgba(59,30,18,0.25)] sm:shadow-[8px_8px_0px_#3B1E12] overflow-hidden">
-        {/* Encabezado fijo con botón X obligatorio para cerrar */}
         <div className="flex items-center justify-between px-5 py-4 bg-[#F5EAE0] border-b-2 border-[#3B1E12]">
           <div className="flex items-center gap-2 min-w-0">
             {producto.categorias?.nombre && (
@@ -94,10 +93,8 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
           </button>
         </div>
 
-        {/* Cuerpo desplazable */}
         <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-            {/* Foto del producto */}
             <div className="sm:col-span-5">
               <div className="aspect-square rounded-2xl overflow-hidden bg-[#F5EAE0] border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]">
                 {producto.imagen_url ? (
@@ -115,7 +112,6 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
               </div>
             </div>
 
-            {/* Detalles y selector de tamaño */}
             <div className="sm:col-span-7 space-y-4">
               <div>
                 <h3
@@ -129,7 +125,6 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
                 </p>
               </div>
 
-              {/* Selector de tamaño o presentación */}
               <div className="space-y-2.5 pt-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#3B1E12]">
@@ -189,7 +184,6 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
                 )}
               </div>
 
-              {/* Vista previa del mensaje predeterminado con la elección del tamaño */}
               <div className="rounded-xl bg-[#F5EAE0]/80 border border-[#3B1E12]/25 p-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#5C3422] mb-1">
                   Mensaje que se enviará por WhatsApp:
@@ -202,7 +196,6 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
           </div>
         </div>
 
-        {/* Pie fijo con botón de WhatsApp: Pedir por WhatsApp */}
         <div className="px-5 py-4 bg-white border-t-2 border-[#3B1E12]">
           <a
             href={urlWhatsapp}
@@ -210,7 +203,7 @@ export function ModalProducto({ producto, whatsappNumero, onCerrar }: ModalProdu
             rel="noopener noreferrer"
             className="w-full inline-flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5"
           >
-            <MessageCircle className="w-5 h-5 fill-[#3B1E12] text-[#25D366]" />
+            <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
             <span>
               Pedir por WhatsApp
               {varianteActiva ? ` · ${varianteActiva.etiqueta_tamano}` : ''}

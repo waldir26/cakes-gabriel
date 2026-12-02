@@ -1,6 +1,7 @@
-import { CheckCircle2, Clock, Gift, MessageCircle, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Gift, Sparkles, XCircle } from 'lucide-react';
 import type { Arreglo, EstadoDisponibilidad } from '../../types/catalogo';
 import { crearUrlWhatsApp, formatearPrecio, mensajeConsultaServicio } from '../../utils/whatsapp';
+import { IconoWhatsApp } from './IconosSociales';
 
 interface ArreglosSectionProps {
   arreglos: Arreglo[];
@@ -131,7 +132,7 @@ export function ArreglosSection({ arreglos, whatsappNumero, cargando }: Arreglos
                       rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 bg-[#FDF8F2] hover:bg-[#25D366] text-[#3B1E12] font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl border-2 border-[#3B1E12] transition-colors"
                     >
-                      <MessageCircle className="w-4 h-4 text-[#25D366] group-hover:text-[#3B1E12]" />
+                      <IconoWhatsApp className="w-4 h-4 text-[#25D366]" />
                       <span>Pedir detalle por WhatsApp</span>
                     </a>
                   </div>

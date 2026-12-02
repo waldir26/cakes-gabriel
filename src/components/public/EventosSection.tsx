@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarHeart, MessageCircle, Sparkles, X } from 'lucide-react';
+import { CalendarHeart, Sparkles, X } from 'lucide-react';
 import type { Evento } from '../../types/catalogo';
 import { crearUrlWhatsApp, mensajeConsultaServicio } from '../../utils/whatsapp';
+import { IconoWhatsApp } from './IconosSociales';
 
 interface EventosSectionProps {
   eventos: Evento[];
@@ -75,13 +76,11 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                   </div>
                 )}
 
-                {/* Degradado oscuro cálido para legibilidad del texto encima de la imagen */}
                 <div
                   className="absolute inset-0 bg-gradient-to-t from-[#241008]/95 via-[#241008]/45 to-transparent"
                   aria-hidden="true"
                 />
 
-                {/* Texto encima de la imagen */}
                 <div className="absolute inset-x-0 bottom-0 p-5 text-[#FDF8F2]">
                   <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#68A8E8] text-[#3B1E12] border border-[#3B1E12] mb-2">
                     Ver información
@@ -99,7 +98,6 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
         )}
       </div>
 
-      {/* Modal informativo de Evento: bloqueado hasta cerrar con la X */}
       {eventoActivo && (
         <div
           role="dialog"
@@ -157,7 +155,7 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]"
               >
-                <MessageCircle className="w-5 h-5 fill-[#3B1E12] text-[#25D366]" />
+                <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
                 <span>Consultar este evento por WhatsApp</span>
               </a>
             </div>

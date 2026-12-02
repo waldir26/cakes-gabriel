@@ -1,5 +1,6 @@
-import { MessageCircle, Wand2 } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 import { crearUrlWhatsApp, mensajeConsultaServicio } from '../../utils/whatsapp';
+import { IconoWhatsApp } from './IconosSociales';
 
 interface PedidoPersonalizadoSectionProps {
   whatsappNumero: string;
@@ -36,7 +37,7 @@ export function PedidoPersonalizadoSection({ whatsappNumero }: PedidoPersonaliza
             rel="noopener noreferrer"
             className="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-4 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5"
           >
-            <MessageCircle className="w-5 h-5 fill-[#3B1E12] text-[#25D366]" />
+            <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
             <span>Armar pedido por WhatsApp</span>
           </a>
         </div>

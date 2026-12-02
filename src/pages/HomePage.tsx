@@ -8,9 +8,9 @@ import { CatalogoSection } from '../components/public/CatalogoSection';
 import { ModalProducto } from '../components/public/ModalProducto';
 import { EventosSection } from '../components/public/EventosSection';
 import { ArreglosSection } from '../components/public/ArreglosSection';
-import { GarantiaSection } from '../components/public/GarantiaSection';
 import { PedidoPersonalizadoSection } from '../components/public/PedidoPersonalizadoSection';
 import { ContactoUbicacionSection } from '../components/public/ContactoUbicacionSection';
+import { GarantiaSection } from '../components/public/GarantiaSection';
 import { FooterPublico } from '../components/public/FooterPublico';
 
 const ESTADO_INICIAL: DatosPublicosCatalogo = {
@@ -24,7 +24,7 @@ const ESTADO_INICIAL: DatosPublicosCatalogo = {
     eslogan: 'Creamos sonrisas con un dulce sabor',
     whatsapp_numero: '50372836123',
     horarios: 'Lunes a Sábado: 8:00 AM - 6:00 PM',
-    ubicacion_texto: 'Ver ubicación exacta en Google Maps',
+    ubicacion_texto: 'Chilanga, Morazán, El Salvador',
     maps_url: 'https://maps.app.goo.gl/PC635iNENEX9QXzF7',
     instagram_url: '',
     facebook_url: 'https://www.facebook.com/profile.php?id=61593947443249',
@@ -62,10 +62,7 @@ export function HomePage() {
       <NavbarPublica whatsappNumero={numeroWhatsapp} />
 
       <main className="flex-1">
-        <HeroSection
-          eslogan={datos.configuracion.eslogan || 'Creamos sonrisas con un dulce sabor'}
-          whatsappNumero={numeroWhatsapp}
-        />
+        <HeroSection whatsappNumero={numeroWhatsapp} />
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
 
@@ -92,17 +89,17 @@ export function HomePage() {
           cargando={cargando}
         />
 
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="glaseado" />
-
-        <GarantiaSection />
-
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
+        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
 
         <PedidoPersonalizadoSection whatsappNumero={numeroWhatsapp} />
 
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
+        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
 
         <ContactoUbicacionSection configuracion={datos.configuracion} />
+
+        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="glaseado" />
+
+        <GarantiaSection />
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#3B1E12" variante="glaseado" />
       </main>
