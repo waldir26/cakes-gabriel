@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-crema: #FDF8F2;
+  --color-crema-oscuro: #F5EAE0;
+  --color-chocolate: #3B1E12;
+  --color-chocolate-suave: #5C3422;
+  --color-cielo: #68A8E8;
+  --color-cielo-claro: #E8F3FD;
+  --color-caramelo: #C88A55;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-crema);
+    color: var(--color-chocolate);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Tarjeta estilo ilustración / sticker artesanal */
+.card-artesanal {
+  background-color: #FFFFFF;
+  border: 2px solid #3B1E12;
+  box-shadow: 4px 4px 0px #3B1E12;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-artesanal:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #3B1E12;
+}
+
+/* Ocultar scrollbar en carruseles táctiles móviles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
