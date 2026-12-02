@@ -69,18 +69,77 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* COLUMNA DERECHA: Logo protagonista */}
+          {/* COLUMNA DERECHA: Marco con efecto por detrás y logo saliendo libremente */}
           <div className="md:col-span-5 flex justify-center order-1 md:order-2">
-            <div className="relative w-64 sm:w-76 md:w-full max-w-[380px]">
-              <div
-                className="absolute inset-3 bg-gradient-to-br from-[#F5EAE0] via-white to-[#E8F3FD] rounded-[2.5rem] rotate-3 border-2 border-[#3B1E12] shadow-[6px_6px_0px_#3B1E12]"
+            <div className="relative w-72 sm:w-80 md:w-full max-w-[400px] pt-6 pb-4">
+              {/* Trazo envolvente con efecto (sombra difuminada + borde principal + acento doble) */}
+              <svg
+                viewBox="0 0 400 390"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="pointer-events-none absolute inset-0 z-0 w-full h-full overflow-visible"
                 aria-hidden="true"
-              />
-              <div className="relative p-4 sm:p-6 flex items-center justify-center">
+              >
+                <defs>
+                  <filter id="efectoTrazoArte" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow
+                      dx="4"
+                      dy="6"
+                      stdDeviation="5"
+                      floodColor="#3B1E12"
+                      floodOpacity="0.24"
+                    />
+                  </filter>
+                </defs>
+
+                {/* Relleno sutil cálido/azul detrás del trazo */}
+                <path
+                  d="M112 52C195 32 308 62 344 146C374 216 356 292 332 344C230 356 125 352 46 344"
+                  fill="url(#rellenoSuaveHero)"
+                  fillOpacity="0.32"
+                />
+
+                {/* Acento interior con efecto de doble borde */}
+                <path
+                  d="M118 63C192 45 294 72 328 150C354 212 339 282 318 330C226 341 130 338 56 330"
+                  stroke="#68A8E8"
+                  strokeWidth="3"
+                  strokeDasharray="10 7"
+                  strokeLinecap="round"
+                  opacity="0.75"
+                />
+
+                {/* Trazo principal con borde y efecto de sombra */}
+                <path
+                  d="M112 52C195 32 308 62 344 146C374 216 356 292 332 344C230 356 125 352 46 344"
+                  stroke="#3B1E12"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  filter="url(#efectoTrazoArte)"
+                />
+
+                <defs>
+                  <linearGradient
+                    id="rellenoSuaveHero"
+                    x1="60"
+                    y1="50"
+                    x2="355"
+                    y2="345"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stopColor="#E8F3FD" />
+                    <stop offset="1" stopColor="#F5EAE0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              {/* Logo por encima del trazo */}
+              <div className="relative z-10 px-2 flex items-center justify-center">
                 <img
                   src="/logo.png"
                   alt="Logo de Cake's Gabriel - Creamos sonrisas con un dulce sabor"
-                  className="w-full h-auto object-contain drop-shadow-[0_10px_18px_rgba(59,30,18,0.16)]"
+                  className="w-full h-auto object-contain drop-shadow-[0_12px_20px_rgba(59,30,18,0.18)]"
                 />
               </div>
             </div>
