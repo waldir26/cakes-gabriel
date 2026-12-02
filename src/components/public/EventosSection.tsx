@@ -1,0 +1,169 @@
+import { useState } from 'react';
+import { CalendarHeart, MessageCircle, Sparkles, X } from 'lucide-react';
+import type { Evento } from '../../types/catalogo';
+import { crearUrlWhatsApp, mensajeConsultaServicio } from '../../utils/whatsapp';
+
+interface EventosSectionProps {
+  eventos: Evento[];
+  whatsappNumero: string;
+  cargando: boolean;
+}
+
+export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSectionProps) {
+  const [eventoActivo, setEventoActivo] = useState<Evento | null>(null);
+
+  const urlWhatsappEvento = eventoActivo
+    ? crearUrlWhatsApp(
+        whatsappNumero,
+        mensajeConsultaServicio(eventoActivo.titulo, 'Evento')
+      )
+    : '';
+
+  return (
+    <section id="eventos" className="bg-[#FDF8F2] py-14 md:py-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="max-w-2xl mb-9">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E8F3FD] text-[#3B1E12] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] mb-3">
+            <CalendarHeart className="w-3.5 h-3.5 text-[#68A8E8]" />
+            Celebraciones Especiales
+          </span>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#3B1E12]">
+            Opciones para bodas, cumpleaños, bautizos y más
+          </h2>
+          <p className="text-[#5C3422] text-sm sm:text-base mt-2">
+            Ofrecemos propuestas pensadas para acompañar tus momentos importantes. Toca cualquier
+            tarjeta para conocer más detalles.
+          </p>
+        </div>
+
+        {cargando ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-72 rounded-3xl bg-[#F5EAE0] border-2 border-[#3B1E12]/20 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : eventos.length === 0 ? (
+          <div className="card-artesanal rounded-3xl p-8 text-center">
+            <p className="font-display font-bold text-xl text-[#3B1E12]">
+              Pronto publicaremos nuestros paquetes para eventos
+            </p>
+            <p className="text-sm text-[#5C3422] mt-1">
+              Igual puedes escribirnos por WhatsApp para cotizar tu boda, cumpleaños o bautizo.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {eventos.map((evento) => (
+              <article
+                key={evento.id}
+                onClick={() => setEventoActivo(evento)}
+                className="relative aspect-[4/4.3] rounded-3xl overflow-hidden border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] hover:shadow-[6px_6px_0px_#3B1E12] hover:-translate-y-0.5 transition-all cursor-pointer group bg-[#3B1E12]"
+              >
+                {evento.imagen_url ? (
+                  <img
+                    src={evento.imagen_url}
+                    alt={evento.titulo}
+                    className="w-full h-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#5C3422]">
+                    <Sparkles className="w-10 h-10 text-[#68A8E8]" />
+                  </div>
+                )}
+
+                {/* Degradado oscuro cálido para legibilidad del texto encima de la imagen */}
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-[#241008]/95 via-[#241008]/45 to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Texto encima de la imagen */}
+                <div className="absolute inset-x-0 bottom-0 p-5 text-[#FDF8F2]">
+                  <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#68A8E8] text-[#3B1E12] border border-[#3B1E12] mb-2">
+                    Ver información
+                  </span>
+                  <h3 className="font-display font-extrabold text-2xl leading-tight">
+                    {evento.titulo}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#F5EAE0] mt-1.5 line-clamp-2 leading-relaxed">
+                    {evento.resumen}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Modal informativo de Evento: bloqueado hasta cerrar con la X */}
+      {eventoActivo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-modal-evento"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#3B1E12]/70 backdrop-blur-xs p-0 sm:p-4"
+        >
+          <div className="relative w-full max-w-xl max-h-[90dvh] flex flex-col bg-[#FDF8F2] text-[#3B1E12] rounded-t-[2rem] sm:rounded-[2rem] border-t-2 sm:border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#F5EAE0] border-b-2 border-[#3B1E12]">
+              <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E8F3FD] border border-[#3B1E12]">
+                Información de Evento
+              </span>
+              <button
+                type="button"
+                onClick={() => setEventoActivo(null)}
+                aria-label="Cerrar información del evento"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#3B1E12] text-[#3B1E12] hover:text-[#FDF8F2] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5 stroke-[2.5]" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-6 space-y-4">
+              {eventoActivo.imagen_url && (
+                <div className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0]">
+                  <img
+                    src={eventoActivo.imagen_url}
+                    alt={eventoActivo.titulo}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div>
+                <h3
+                  id="titulo-modal-evento"
+                  className="font-display font-extrabold text-2xl text-[#3B1E12]"
+                >
+                  {eventoActivo.titulo}
+                </h3>
+                <p className="text-sm font-semibold text-[#5C3422] mt-1">
+                  {eventoActivo.resumen}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border-2 border-[#3B1E12]/20 text-sm text-[#3B1E12] whitespace-pre-line leading-relaxed">
+                {eventoActivo.detalles}
+              </div>
+            </div>
+
+            <div className="px-5 py-4 bg-white border-t-2 border-[#3B1E12]">
+              <a
+                href={urlWhatsappEvento}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]"
+              >
+                <MessageCircle className="w-5 h-5 fill-[#3B1E12] text-[#25D366]" />
+                <span>Consultar este evento por WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
