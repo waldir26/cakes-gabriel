@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
+import { EntradaAnimada } from './EntradaAnimada';
 import { IconoWhatsApp } from './IconosSociales';
 
 interface HeroSectionProps {
@@ -28,8 +29,13 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-          {/* COLUMNA IZQUIERDA */}
-          <div className="md:col-span-7 text-center md:text-left order-2 md:order-1">
+          {/* COLUMNA IZQUIERDA: Entra desde la izquierda */}
+          <EntradaAnimada
+            direccion="izquierda"
+            retrasoMs={80}
+            inmediato
+            className="md:col-span-7 text-center md:text-left order-2 md:order-1"
+          >
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-[3.35rem] text-[#3B1E12] leading-[1.12] tracking-tight mb-5">
               Repostería hecha con{' '}
               <span className="relative inline-block text-[#3B1E12]">
@@ -67,12 +73,16 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                 <span>Escribir al WhatsApp</span>
               </a>
             </div>
-          </div>
+          </EntradaAnimada>
 
-          {/* COLUMNA DERECHA: Marco con efecto por detrás y logo saliendo libremente */}
-          <div className="md:col-span-5 flex justify-center order-1 md:order-2">
+          {/* COLUMNA DERECHA: Logo con efecto de entrada desde la derecha */}
+          <EntradaAnimada
+            direccion="derecha"
+            retrasoMs={160}
+            inmediato
+            className="md:col-span-5 flex justify-center order-1 md:order-2"
+          >
             <div className="relative w-72 sm:w-80 md:w-full max-w-[400px] pt-6 pb-4">
-              {/* Trazo envolvente con efecto (sombra difuminada + borde principal + acento doble) */}
               <svg
                 viewBox="0 0 400 390"
                 fill="none"
@@ -92,14 +102,12 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                   </filter>
                 </defs>
 
-                {/* Relleno sutil cálido/azul detrás del trazo */}
                 <path
                   d="M112 52C195 32 308 62 344 146C374 216 356 292 332 344C230 356 125 352 46 344"
                   fill="url(#rellenoSuaveHero)"
                   fillOpacity="0.32"
                 />
 
-                {/* Acento interior con efecto de doble borde */}
                 <path
                   d="M118 63C192 45 294 72 328 150C354 212 339 282 318 330C226 341 130 338 56 330"
                   stroke="#68A8E8"
@@ -109,7 +117,6 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                   opacity="0.75"
                 />
 
-                {/* Trazo principal con borde y efecto de sombra */}
                 <path
                   d="M112 52C195 32 308 62 344 146C374 216 356 292 332 344C230 356 125 352 46 344"
                   stroke="#3B1E12"
@@ -134,7 +141,6 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                 </defs>
               </svg>
 
-              {/* Logo por encima del trazo */}
               <div className="relative z-10 px-2 flex items-center justify-center">
                 <img
                   src="/logo.png"
@@ -143,7 +149,7 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                 />
               </div>
             </div>
-          </div>
+          </EntradaAnimada>
         </div>
       </div>
     </section>

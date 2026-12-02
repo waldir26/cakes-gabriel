@@ -8,10 +8,11 @@ import { CatalogoSection } from '../components/public/CatalogoSection';
 import { ModalProducto } from '../components/public/ModalProducto';
 import { EventosSection } from '../components/public/EventosSection';
 import { ArreglosSection } from '../components/public/ArreglosSection';
+import { GarantiaSection } from '../components/public/GarantiaSection';
 import { PedidoPersonalizadoSection } from '../components/public/PedidoPersonalizadoSection';
 import { ContactoUbicacionSection } from '../components/public/ContactoUbicacionSection';
-import { GarantiaSection } from '../components/public/GarantiaSection';
 import { FooterPublico } from '../components/public/FooterPublico';
+import { EntradaAnimada } from '../components/public/EntradaAnimada';
 
 const ESTADO_INICIAL: DatosPublicosCatalogo = {
   categorias: [],
@@ -58,7 +59,7 @@ export function HomePage() {
   const numeroWhatsapp = datos.configuracion.whatsapp_numero || '50372836123';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDF8F2] text-[#3B1E12]">
+    <div className="min-h-screen flex flex-col bg-[#FDF8F2] text-[#3B1E12] overflow-x-clip">
       <NavbarPublica whatsappNumero={numeroWhatsapp} />
 
       <main className="flex-1">
@@ -66,40 +67,52 @@ export function HomePage() {
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
 
-        <CatalogoSection
-          categorias={datos.categorias}
-          productos={datos.productos}
-          cargando={cargando}
-          onSeleccionarProducto={(prod) => setProductoModal(prod)}
-        />
+        <EntradaAnimada direccion="izquierda">
+          <CatalogoSection
+            categorias={datos.categorias}
+            productos={datos.productos}
+            cargando={cargando}
+            onSeleccionarProducto={(prod) => setProductoModal(prod)}
+          />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
 
-        <EventosSection
-          eventos={datos.eventos}
-          whatsappNumero={numeroWhatsapp}
-          cargando={cargando}
-        />
+        <EntradaAnimada direccion="derecha">
+          <EventosSection
+            eventos={datos.eventos}
+            whatsappNumero={numeroWhatsapp}
+            cargando={cargando}
+          />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
 
-        <ArreglosSection
-          arreglos={datos.arreglos}
-          whatsappNumero={numeroWhatsapp}
-          cargando={cargando}
-        />
+        <EntradaAnimada direccion="abajo">
+          <ArreglosSection
+            arreglos={datos.arreglos}
+            whatsappNumero={numeroWhatsapp}
+            cargando={cargando}
+          />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
 
-        <PedidoPersonalizadoSection whatsappNumero={numeroWhatsapp} />
+        <EntradaAnimada direccion="izquierda">
+          <PedidoPersonalizadoSection whatsappNumero={numeroWhatsapp} />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
 
-        <ContactoUbicacionSection configuracion={datos.configuracion} />
+        <EntradaAnimada direccion="derecha">
+          <ContactoUbicacionSection configuracion={datos.configuracion} />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="glaseado" />
 
-        <GarantiaSection />
+        <EntradaAnimada direccion="abajo">
+          <GarantiaSection />
+        </EntradaAnimada>
 
         <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#3B1E12" variante="glaseado" />
       </main>
