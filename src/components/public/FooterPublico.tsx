@@ -1,4 +1,5 @@
 import { MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ConfiguracionNegocio } from '../../types/catalogo';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
 import {
@@ -48,8 +49,8 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
               </div>
             </div>
             <p className="text-sm text-[#F5EAE0]/80 leading-relaxed max-w-sm">
-              Catálogo informativo de pastelería artesanal, postres, eventos y detalles. Elige tu
-              tamaño favorito y coordina tu pedido directo por WhatsApp.
+              Catálogo informativo de pastelería artesanal, postres y eventos. Elige tu tamaño
+              favorito y coordina tu pedido directo por WhatsApp.
             </p>
           </div>
 
@@ -57,29 +58,19 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
             <h3 className="font-display font-bold text-lg text-[#FDF8F2]">Explorar</h3>
             <ul className="space-y-2 text-sm text-[#F5EAE0]/80">
               <li>
-                <a href="#inicio" className="hover:text-[#68A8E8] transition-colors">
-                  Inicio
-                </a>
-              </li>
-              <li>
-                <a href="#catalogo" className="hover:text-[#68A8E8] transition-colors">
+                <Link to="/" className="hover:text-[#68A8E8] transition-colors">
                   Catálogo de productos
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#eventos" className="hover:text-[#68A8E8] transition-colors">
+                <Link to="/eventos" className="hover:text-[#68A8E8] transition-colors">
                   Bodas, cumpleaños y bautizos
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#arreglos" className="hover:text-[#68A8E8] transition-colors">
-                  Detalles y arreglos
-                </a>
-              </li>
-              <li>
-                <a href="#contacto" className="hover:text-[#68A8E8] transition-colors">
+                <Link to="/ubicacion" className="hover:text-[#68A8E8] transition-colors">
                   Horarios y ubicación
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

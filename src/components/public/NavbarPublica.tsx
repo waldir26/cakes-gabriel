@@ -1,4 +1,5 @@
-import { CakeSlice, CalendarHeart, Home, MapPin } from 'lucide-react';
+import { CakeSlice, CalendarHeart, MapPin } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
 import { IconoWhatsApp } from './IconosSociales';
 
@@ -16,7 +17,7 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
     <>
       <header className="sticky top-0 z-30 bg-[#FDF8F2]/90 backdrop-blur-md border-b-2 border-[#3B1E12]/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
-          <a href="#inicio" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-3 group">
             <img
               src="/logo.png"
               alt="Cake's Gabriel"
@@ -30,21 +31,40 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
                 Pastelería Artesanal
               </span>
             </div>
-          </a>
+          </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#3B1E12]">
-            <a href="#catalogo" className="hover:text-[#68A8E8] transition-colors">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                isActive
+                  ? 'text-[#68A8E8] font-extrabold transition-colors'
+                  : 'hover:text-[#68A8E8] transition-colors'
+              }
+            >
               Catálogo
-            </a>
-            <a href="#eventos" className="hover:text-[#68A8E8] transition-colors">
+            </NavLink>
+            <NavLink
+              to="/eventos"
+              className={({ isActive }) =>
+                isActive
+                  ? 'text-[#68A8E8] font-extrabold transition-colors'
+                  : 'hover:text-[#68A8E8] transition-colors'
+              }
+            >
               Eventos
-            </a>
-            <a href="#garantia" className="hover:text-[#68A8E8] transition-colors">
-              Calidad
-            </a>
-            <a href="#contacto" className="hover:text-[#68A8E8] transition-colors">
+            </NavLink>
+            <NavLink
+              to="/ubicacion"
+              className={({ isActive }) =>
+                isActive
+                  ? 'text-[#68A8E8] font-extrabold transition-colors'
+                  : 'hover:text-[#68A8E8] transition-colors'
+              }
+            >
               Horarios y Ubicación
-            </a>
+            </NavLink>
           </nav>
 
           <a
@@ -63,35 +83,41 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
         aria-label="Navegación móvil"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDF8F2]/95 backdrop-blur-md border-t-2 border-[#3B1E12] px-2 py-1.5 shadow-[0_-4px_16px_rgba(59,30,18,0.08)]"
       >
-        <div className="grid grid-cols-4 items-center text-center">
-          <a
-            href="#inicio"
-            className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
-          >
-            <Home className="w-5 h-5" />
-            <span className="text-[10px] font-bold mt-0.5">Inicio</span>
-          </a>
-          <a
-            href="#catalogo"
-            className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
+        <div className="grid grid-cols-3 items-center text-center">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 transition-colors ${
+                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              }`
+            }
           >
             <CakeSlice className="w-5 h-5" />
             <span className="text-[10px] font-bold mt-0.5">Catálogo</span>
-          </a>
-          <a
-            href="#eventos"
-            className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
+          </NavLink>
+          <NavLink
+            to="/eventos"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 transition-colors ${
+                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              }`
+            }
           >
             <CalendarHeart className="w-5 h-5" />
             <span className="text-[10px] font-bold mt-0.5">Eventos</span>
-          </a>
-          <a
-            href="#contacto"
-            className="flex flex-col items-center justify-center py-1 text-[#3B1E12] active:text-[#68A8E8]"
+          </NavLink>
+          <NavLink
+            to="/ubicacion"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center py-1 transition-colors ${
+                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              }`
+            }
           >
             <MapPin className="w-5 h-5" />
             <span className="text-[10px] font-bold mt-0.5">Ubícanos</span>
-          </a>
+          </NavLink>
         </div>
       </nav>
     </>

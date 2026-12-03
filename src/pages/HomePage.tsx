@@ -1,117 +1,78 @@
-import { useEffect, useState } from 'react';
-import { obtenerCatalogoPublico, type DatosPublicosCatalogo } from '../services/catalogoService';
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import type { Producto } from '../types/catalogo';
+import type { ContextoCatalogoPublico } from '../layouts/LayoutPublico';
+import { crearUrlWhatsApp } from '../utils/whatsapp';
+import { IconoWhatsApp } from '../components/public/IconosSociales';
 import { BordeOrganico } from '../components/public/BordeOrganico';
-import { NavbarPublica } from '../components/public/NavbarPublica';
 import { HeroSection } from '../components/public/HeroSection';
 import { CatalogoSection } from '../components/public/CatalogoSection';
 import { ModalProducto } from '../components/public/ModalProducto';
-import { EventosSection } from '../components/public/EventosSection';
-import { GarantiaSection } from '../components/public/GarantiaSection';
-import { PedidoPersonalizadoSection } from '../components/public/PedidoPersonalizadoSection';
-import { ContactoUbicacionSection } from '../components/public/ContactoUbicacionSection';
-import { FooterPublico } from '../components/public/FooterPublico';
 import { EntradaAnimada } from '../components/public/EntradaAnimada';
 
-const ESTADO_INICIAL: DatosPublicosCatalogo = {
-  categorias: [],
-  productos: [],
-  eventos: [],
-  configuracion: {
-    id: 1,
-    nombre_negocio: "Cake's Gabriel",
-    eslogan: 'Creamos sonrisas con un dulce sabor',
-    whatsapp_numero: '50372836123',
-    horarios: 'Lunes a Sábado: 8:00 AM - 6:00 PM',
-    ubicacion_texto: 'Chilanga, Morazán, El Salvador',
-    maps_url: 'https://maps.app.goo.gl/PC635iNENEX9QXzF7',
-    instagram_url: '',
-    facebook_url: 'https://www.facebook.com/profile.php?id=61593947443249',
-    tiktok_url: '',
-  },
-};
-
 export function HomePage() {
-  const [datos, setDatos] = useState<DatosPublicosCatalogo>(ESTADO_INICIAL);
-  const [cargando, setCargando] = useState<boolean>(true);
+  const { datos, cargando } = useOutletContext<ContextoCatalogoPublico>();
   const [productoModal, setProductoModal] = useState<Producto | null>(null);
 
-  useEffect(() => {
-    let montado = true;
-    obtenerCatalogoPublico()
-      .then((res) => {
-        if (montado) setDatos(res);
-      })
-      .catch((err) => {
-        console.error('Error al cargar catálogo público:', err);
-      })
-      .finally(() => {
-        if (montado) setCargando(false);
-      });
-
-    return () => {
-      montado = false;
-    };
-  }, []);
-
   const numeroWhatsapp = datos.configuracion.whatsapp_numero || '50372836123';
+  const urlWhatsappPersonalizado = crearUrlWhatsApp(
+    numeroWhatsapp,
+    "¡Hola Cake's Gabriel! No vi lo que buscaba en el catálogo y me gustaría consultar por un pedido especial o personalizado."
+  );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDF8F2] text-[#3B1E12] overflow-x-clip">
-      <NavbarPublica whatsappNumero={numeroWhatsapp} />
+    <>
+      <HeroSection whatsappNumero={numeroWhatsapp} />
 
-      <main className="flex-1">
-        <HeroSection whatsappNumero={numeroWhatsapp} />
+      <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
 
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
+      <EntradaAnimada direccion="izquierda">
+        <CatalogoSection
+          categorias={datos.categorias}
+          productos={datos.productos}
+          cargando={cargando}
+          onSeleccionarProducto={(prod) => setProductoModal(prod)}
+        />
+      </EntradaAnimada>
 
-        <EntradaAnimada direccion="izquierda">
-          <CatalogoSection
-            categorias={datos.categorias}
-            productos={datos.productos}
-            cargando={cargando}
-            onSeleccionarProducto={(prod) => setProductoModal(prod)}
-          />
-        </EntradaAnimada>
+      <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
 
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
+      <section className="bg-[#FDF8F2] py-14 md:py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E8F3FD] text-[#3B1E12] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] mb-3">
+            <Sparkles className="w-3.5 h-3.5 text-[#68A8E8]" />
+            A tu medida
+          </span>
+          <h3 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[#3B1E12]">
+            ¿No viste lo que buscabas? ¡Podemos armarlo juntos!
+          </h3>
+          <p className="text-sm sm:text-base text-[#5C3422] max-w-2xl mx-auto mt-3 leading-relaxed">
+            Si buscas un tamaño especial, una combinación distinta o un detalle para una ocasión
+            única que aún no aparece en el catálogo, cuéntanos tu idea por WhatsApp y revisamos
+            cómo prepararlo.
+          </p>
+          <div className="mt-6">
+            <a
+              href={urlWhatsappPersonalizado}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5"
+            >
+              <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
+              <span>Contar mi idea por WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
-        <EntradaAnimada direccion="derecha">
-          <EventosSection
-            eventos={datos.eventos}
-            whatsappNumero={numeroWhatsapp}
-            cargando={cargando}
-          />
-        </EntradaAnimada>
-
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="onda" />
-
-        <EntradaAnimada direccion="izquierda">
-          <PedidoPersonalizadoSection whatsappNumero={numeroWhatsapp} />
-        </EntradaAnimada>
-
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#FDF8F2" variante="onda" />
-
-        <EntradaAnimada direccion="derecha">
-          <ContactoUbicacionSection configuracion={datos.configuracion} />
-        </EntradaAnimada>
-
-        <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#F5EAE0" variante="glaseado" />
-
-        <EntradaAnimada direccion="abajo">
-          <GarantiaSection />
-        </EntradaAnimada>
-
-        <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#3B1E12" variante="glaseado" />
-      </main>
-
-      <FooterPublico configuracion={datos.configuracion} />
+      <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#3B1E12" variante="glaseado" />
 
       <ModalProducto
         producto={productoModal}
         whatsappNumero={numeroWhatsapp}
         onCerrar={() => setProductoModal(null)}
       />
-    </div>
+    </>
   );
 }
