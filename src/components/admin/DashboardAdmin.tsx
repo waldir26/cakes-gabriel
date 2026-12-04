@@ -13,7 +13,6 @@ import {
   Pencil,
   Plus,
   Save,
-  Search,
   Settings,
   Trash2,
   Upload,
@@ -44,7 +43,6 @@ import type {
 import { formatearPrecio } from '../../utils/whatsapp';
 
 type PestanaAdmin = 'productos' | 'categorias' | 'eventos' | 'configuracion';
-type FiltroEstadoAdmin = 'todos' | EstadoDisponibilidad;
 
 const LIMITE_INICIAL_ADMIN = 6;
 const PASO_CARGA_ADMIN = 6;
@@ -99,10 +97,8 @@ export function DashboardAdmin() {
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
 
-  // --- FILTROS Y PAGINACIÓN EN ADMIN DE PRODUCTOS ---
-  const [busquedaProd, setBusquedaProd] = useState('');
+  // --- CATEGORÍA ACTIVA Y PAGINACIÓN EN PRODUCTOS ---
   const [filtroCatProd, setFiltroCatProd] = useState<string>('');
-  const [filtroEstadoProd, setFiltroEstadoProd] = useState<FiltroEstadoAdmin>('todos');
   const [limiteVisibleProd, setLimiteVisibleProd] = useState<number>(LIMITE_INICIAL_ADMIN);
 
   const [categorias, setCategorias] = useState<Categoria[]>([]);
@@ -192,40 +188,15 @@ export function DashboardAdmin() {
 
   useEffect(() => {
     setLimiteVisibleProd(LIMITE_INICIAL_ADMIN);
-  }, [busquedaProd, filtroCatProd, filtroEstadoProd]);
+  }, [filtroCatProd]);
 
-  const productosDeCategoriaFiltrados = useMemo(() => {
-    const termino = busquedaProd.trim().toLowerCase();
+  const productosDeCategoria = useMemo(() => {
+    if (!filtroCatProd) return [];
+    return productos.filter((prod) => prod.categoria_id === filtroCatProd);
+  }, [productos, filtroCatProd]);
 
-    return productos.filter((prod) => {
-      if (filtroCatProd && prod.categoria_id !== filtroCatProd) {
-        return false;
-      }
-
-      if (filtroEstadoProd !== 'todos') {
-        const variantes = prod.producto_variantes || [];
-        if (!variantes.some((v) => v.estado === filtroEstadoProd)) {
-          return false;
-        }
-      }
-
-      if (termino) {
-        const nombre = prod.nombre.toLowerCase();
-        const desc = (prod.descripcion || '').toLowerCase();
-        const tamanoMatch = (prod.producto_variantes || []).some((v) =>
-          v.etiqueta_tamano.toLowerCase().includes(termino)
-        );
-        if (!nombre.includes(termino) && !desc.includes(termino) && !tamanoMatch) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [productos, busquedaProd, filtroCatProd, filtroEstadoProd]);
-
-  const productosVisiblesAdmin = productosDeCategoriaFiltrados.slice(0, limiteVisibleProd);
-  const hayMasProductosAdmin = productosDeCategoriaFiltrados.length > productosVisiblesAdmin.length;
+  const productosVisiblesAdmin = productosDeCategoria.slice(0, limiteVisibleProd);
+  const hayMasProductosAdmin = productosDeCategoria.length > productosVisiblesAdmin.length;
 
   const hayModalAbierto = Boolean(
     modalCrearAbierto ||
@@ -297,8 +268,8 @@ export function DashboardAdmin() {
   function abrirModalCrear(tipo: TipoCreacionModal) {
     setAviso(null);
     setConfirmarCancelarCreacion(null);
-    if (tipo === 'producto' && !nuevoProdCategoriaId && categorias.length > 0) {
-      setNuevoProdCategoriaId(categorias[0].id);
+    if (tipo === 'producto' && categorias.length > 0) {
+      setNuevoProdCategoriaId(filtroCatProd || categorias[0].id);
     }
     setModalCrearAbierto(tipo);
   }
@@ -369,7 +340,7 @@ export function DashboardAdmin() {
   function limpiarFormularioNuevoProducto() {
     setNuevoProdNombre('');
     setNuevoProdDescripcion('');
-    setNuevoProdCategoriaId(categorias[0]?.id || '');
+    setNuevoProdCategoriaId(filtroCatProd || categorias[0]?.id || '');
     setNuevoProdImagenUrl('');
     setNuevoProdActivo(true);
     setNuevoProdVariantes(crearVariantesIniciales());
@@ -981,16 +952,17 @@ export function DashboardAdmin() {
             <>
               {/* PESTAÑA 1: PRODUCTOS */}
               {pestana === 'productos' && (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="font-display font-bold text-xl">
-                        Productos ({productosDeCategoriaFiltrados.length})
+                        Productos ({productosDeCategoria.length})
                       </h2>
-                      <p className="text-xs font-semibold text-[#5C3422] mt-0.5 tabular-nums">
-                        Mostrando {productosVisiblesAdmin.length} de{' '}
-                        {productosDeCategoriaFiltrados.length}
-                      </p>
+                      {productosDeCategoria.length > 0 && (
+                        <p className="text-xs font-semibold text-[#5C3422] mt-0.5 tabular-nums">
+                          Mostrando {productosVisiblesAdmin.length} de {productosDeCategoria.length}
+                        </p>
+                      )}
                     </div>
 
                     <button
@@ -1010,63 +982,37 @@ export function DashboardAdmin() {
                     </div>
                   ) : (
                     <>
-                      <div className="card-artesanal rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                        <select
-                          value={filtroCatProd}
-                          onChange={(e) => setFiltroCatProd(e.target.value)}
-                          aria-label="Seleccionar categoría"
-                          className="sm:col-span-4 px-3 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs sm:text-sm font-bold"
-                        >
-                          {categorias.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.nombre}
-                            </option>
-                          ))}
-                        </select>
-
-                        <div className="relative sm:col-span-5">
-                          <Search className="w-4 h-4 text-[#5C3422] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          <input
-                            type="search"
-                            value={busquedaProd}
-                            onChange={(e) => setBusquedaProd(e.target.value)}
-                            placeholder="Buscar por nombre o tamaño..."
-                            className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs sm:text-sm"
-                          />
-                        </div>
-
-                        <select
-                          value={filtroEstadoProd}
-                          onChange={(e) =>
-                            setFiltroEstadoProd(e.target.value as FiltroEstadoAdmin)
-                          }
-                          aria-label="Filtrar por estado"
-                          className="sm:col-span-3 px-3 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs sm:text-sm font-bold"
-                        >
-                          <option value="todos">Todos los estados</option>
-                          <option value="disponible">Disponible</option>
-                          <option value="agotado">Agotado</option>
-                          <option value="no_disponible">No disponible</option>
-                        </select>
+                      <div
+                        role="tablist"
+                        aria-label="Filtrar productos por categoría"
+                        className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+                      >
+                        {categorias.map((cat) => {
+                          const activa = filtroCatProd === cat.id;
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={activa}
+                              onClick={() => setFiltroCatProd(cat.id)}
+                              className={`shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-colors cursor-pointer ${
+                                activa
+                                  ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[2px_2px_0px_#3B1E12]'
+                                  : 'bg-white text-[#3B1E12] hover:bg-[#F5EAE0]'
+                              }`}
+                            >
+                              {cat.nombre}
+                            </button>
+                          );
+                        })}
                       </div>
 
                       {productosVisiblesAdmin.length === 0 ? (
-                        <div className="card-artesanal rounded-3xl p-6 text-center space-y-2">
+                        <div className="card-artesanal rounded-3xl p-6 text-center">
                           <p className="font-display font-bold text-base">
-                            No hay productos en esta categoría con ese filtro
+                            Aún no hay productos en esta categoría
                           </p>
-                          {(busquedaProd || filtroEstadoProd !== 'todos') && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setBusquedaProd('');
-                                setFiltroEstadoProd('todos');
-                              }}
-                              className="px-4 py-2 rounded-xl bg-[#E8F3FD] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
-                            >
-                              Limpiar filtros
-                            </button>
-                          )}
                         </div>
                       ) : (
                         <div className="space-y-4">
@@ -1087,8 +1033,7 @@ export function DashboardAdmin() {
                               >
                                 <span>
                                   Mostrar más (
-                                  {productosDeCategoriaFiltrados.length -
-                                    productosVisiblesAdmin.length}{' '}
+                                  {productosDeCategoria.length - productosVisiblesAdmin.length}{' '}
                                   restantes)
                                 </span>
                                 <ChevronDown className="w-4 h-4" />
