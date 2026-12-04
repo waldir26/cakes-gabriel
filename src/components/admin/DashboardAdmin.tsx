@@ -65,6 +65,8 @@ interface EventoFormDraft {
   activo: boolean;
 }
 
+type TipoCreacionModal = 'producto' | 'categoria' | 'evento';
+
 type ObjetivoEliminacion =
   | { tipo: 'producto'; id: string; nombre: string }
   | { tipo: 'categoria'; id: string; nombre: string }
@@ -106,6 +108,11 @@ export function DashboardAdmin() {
     facebook_url: 'https://www.facebook.com/profile.php?id=61593947443249',
     tiktok_url: '',
   });
+
+  // --- MODALES DE CREACIÓN ---
+  const [modalCrearAbierto, setModalCrearAbierto] = useState<TipoCreacionModal | null>(null);
+  const [confirmarCancelarCreacion, setConfirmarCancelarCreacion] =
+    useState<TipoCreacionModal | null>(null);
 
   // --- CREAR CATEGORÍA ---
   const [nuevaCatNombre, setNuevaCatNombre] = useState('');
@@ -165,7 +172,9 @@ export function DashboardAdmin() {
     cargarDatos();
   }, []);
 
-  const hayModalAbierto = Boolean(editCat || editProdDraft || editEvDraft || objetivoEliminar);
+  const hayModalAbierto = Boolean(
+    modalCrearAbierto || confirmarCancelarCreacion || editCat || editProdDraft || editEvDraft || objetivoEliminar
+  );
 
   useEffect(() => {
     if (!hayModalAbierto) return;
@@ -174,6 +183,14 @@ export function DashboardAdmin() {
 
     function manejarTeclaEscape(e: KeyboardEvent) {
       if (e.key === 'Escape' && !guardando) {
+        if (confirmarCancelarCreacion) {
+          setConfirmarCancelarCreacion(null);
+          return;
+        }
+        if (modalCrearAbierto) {
+          setConfirmarCancelarCreacion(modalCrearAbierto);
+          return;
+        }
         setEditCat(null);
         setEditProdId(null);
         setEditProdDraft(null);
@@ -188,7 +205,7 @@ export function DashboardAdmin() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', manejarTeclaEscape);
     };
-  }, [hayModalAbierto, guardando]);
+  }, [hayModalAbierto, guardando, confirmarCancelarCreacion, modalCrearAbierto]);
 
   function mostrarExito(texto: string) {
     setAviso({ tipo: 'ok', texto });
@@ -217,6 +234,34 @@ export function DashboardAdmin() {
     }
   }
 
+  function abrirModalCrear(tipo: TipoCreacionModal) {
+    setAviso(null);
+    setConfirmarCancelarCreacion(null);
+    if (tipo === 'producto' && !nuevoProdCategoriaId && categorias.length > 0) {
+      setNuevoProdCategoriaId(categorias[0].id);
+    }
+    setModalCrearAbierto(tipo);
+  }
+
+  function solicitarCancelarCreacion(tipo: TipoCreacionModal) {
+    if (guardando) return;
+    setConfirmarCancelarCreacion(tipo);
+  }
+
+  function aceptarCancelarCreacion() {
+    const tipo = confirmarCancelarCreacion;
+    setConfirmarCancelarCreacion(null);
+    setModalCrearAbierto(null);
+
+    if (tipo === 'producto') {
+      limpiarFormularioNuevoProducto();
+    } else if (tipo === 'categoria') {
+      setNuevaCatNombre('');
+    } else if (tipo === 'evento') {
+      limpiarFormularioNuevoEvento();
+    }
+  }
+
   // --- CATEGORÍAS ---
   async function crearNuevaCategoria(e: FormEvent) {
     e.preventDefault();
@@ -226,6 +271,8 @@ export function DashboardAdmin() {
     try {
       await crearCategoria({ nombre: nuevaCatNombre.trim() });
       setNuevaCatNombre('');
+      setModalCrearAbierto(null);
+      setConfirmarCancelarCreacion(null);
       mostrarExito('Categoría creada.');
       await cargarDatos();
     } catch (err) {
@@ -305,6 +352,8 @@ export function DashboardAdmin() {
         variantesLimpias
       );
       limpiarFormularioNuevoProducto();
+      setModalCrearAbierto(null);
+      setConfirmarCancelarCreacion(null);
       mostrarExito('Producto creado en el catálogo.');
       await cargarDatos();
     } catch (err) {
@@ -399,6 +448,8 @@ export function DashboardAdmin() {
         activo: nuevoEvActivo,
       });
       limpiarFormularioNuevoEvento();
+      setModalCrearAbierto(null);
+      setConfirmarCancelarCreacion(null);
       mostrarExito('Evento agregado.');
       await cargarDatos();
     } catch (err) {
@@ -777,47 +828,6 @@ export function DashboardAdmin() {
         </header>
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => seleccionarPestana('productos')}
-              className={`p-3.5 rounded-2xl border-2 border-[#3B1E12] text-left transition-transform hover:-translate-y-0.5 cursor-pointer ${
-                pestana === 'productos' ? 'bg-[#E8F3FD]' : 'bg-white'
-              }`}
-            >
-              <p className="text-[11px] font-extrabold uppercase text-[#5C3422]">Productos</p>
-              <p className="font-display font-extrabold text-2xl text-[#3B1E12] mt-0.5">
-                {productos.length}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => seleccionarPestana('categorias')}
-              className={`p-3.5 rounded-2xl border-2 border-[#3B1E12] text-left transition-transform hover:-translate-y-0.5 cursor-pointer ${
-                pestana === 'categorias' ? 'bg-[#E8F3FD]' : 'bg-white'
-              }`}
-            >
-              <p className="text-[11px] font-extrabold uppercase text-[#5C3422]">Categorías</p>
-              <p className="font-display font-extrabold text-2xl text-[#3B1E12] mt-0.5">
-                {categorias.length}
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => seleccionarPestana('eventos')}
-              className={`p-3.5 rounded-2xl border-2 border-[#3B1E12] text-left transition-transform hover:-translate-y-0.5 cursor-pointer ${
-                pestana === 'eventos' ? 'bg-[#E8F3FD]' : 'bg-white'
-              }`}
-            >
-              <p className="text-[11px] font-extrabold uppercase text-[#5C3422]">Eventos</p>
-              <p className="font-display font-extrabold text-2xl text-[#3B1E12] mt-0.5">
-                {eventos.length}
-              </p>
-            </button>
-          </div>
-
           {aviso && (
             <div
               className={`p-4 rounded-2xl border-2 text-sm font-bold ${
@@ -838,135 +848,29 @@ export function DashboardAdmin() {
             <>
               {/* PESTAÑA 1: PRODUCTOS */}
               {pestana === 'productos' && (
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                  <form
-                    onSubmit={crearNuevoProducto}
-                    className="xl:col-span-6 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
-                  >
-                    <h2 className="font-display font-bold text-xl">Nuevo producto</h2>
-
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">Nombre</label>
-                      <input
-                        type="text"
-                        required
-                        value={nuevoProdNombre}
-                        onChange={(e) => setNuevoProdNombre(e.target.value)}
-                        placeholder="Ej. Pastel Tres Leches"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-extrabold uppercase mb-1">
-                          Categoría
-                        </label>
-                        <select
-                          value={nuevoProdCategoriaId}
-                          onChange={(e) => setNuevoProdCategoriaId(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                        >
-                          <option value="">Sin categoría</option>
-                          {categorias.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="flex items-end pb-2">
-                        <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={nuevoProdActivo}
-                            onChange={(e) => setNuevoProdActivo(e.target.checked)}
-                            className="w-4 h-4 accent-[#3B1E12]"
-                          />
-                          <span>Visible en catálogo público</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">
-                        Descripción
-                      </label>
-                      <textarea
-                        rows={3}
-                        required
-                        value={nuevoProdDescripcion}
-                        onChange={(e) => setNuevoProdDescripcion(e.target.value)}
-                        placeholder="Describe el sabor, relleno o presentación..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-xs font-extrabold uppercase">
-                        Fotografía del producto
-                      </label>
-                      {nuevoProdImagenUrl && (
-                        <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
-                          <img
-                            src={nuevoProdImagenUrl}
-                            alt="Vista previa del producto"
-                            className="max-h-40 w-auto object-contain rounded-xl"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="url"
-                          value={nuevoProdImagenUrl}
-                          onChange={(e) => setNuevoProdImagenUrl(e.target.value)}
-                          placeholder="https://... o sube una foto"
-                          className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-xs"
-                        />
-                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>Subir foto</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const archivo = e.target.files?.[0];
-                              e.target.value = '';
-                              await manejarSubidaArchivo(
-                                archivo,
-                                'productos',
-                                setNuevoProdImagenUrl
-                              );
-                            }}
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    {renderEditorVariantes(nuevoProdVariantes, setNuevoProdVariantes)}
-
-                    <button
-                      type="submit"
-                      disabled={guardando}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-sm py-3 px-5 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>{guardando ? 'Guardando...' : 'Publicar producto'}</span>
-                    </button>
-                  </form>
-
-                  <div className="xl:col-span-6 space-y-3">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-display font-bold text-xl">
                       Productos cargados ({productos.length})
                     </h2>
-                    {productos.length === 0 ? (
-                      <div className="card-artesanal rounded-3xl p-6 text-sm text-[#5C3422]">
-                        Aún no hay productos creados. Usa el formulario para agregar el primero.
-                      </div>
-                    ) : (
-                      productos.map((prod) => (
+                    <button
+                      type="button"
+                      onClick={() => abrirModalCrear('producto')}
+                      className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Crear producto</span>
+                    </button>
+                  </div>
+
+                  {productos.length === 0 ? (
+                    <div className="card-artesanal rounded-3xl p-6 text-sm text-[#5C3422]">
+                      Aún no hay productos creados. Usa el botón &ldquo;Crear producto&rdquo; para
+                      agregar el primero.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {productos.map((prod) => (
                         <div
                           key={prod.id}
                           className="card-artesanal rounded-2xl p-4 flex items-start justify-between gap-3"
@@ -1031,53 +935,36 @@ export function DashboardAdmin() {
                             </button>
                           </div>
                         </div>
-                      ))
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* PESTAÑA 2: CATEGORÍAS */}
               {pestana === 'categorias' && (
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                  <form
-                    onSubmit={crearNuevaCategoria}
-                    className="md:col-span-5 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
-                  >
-                    <h2 className="font-display font-bold text-xl">Nueva categoría</h2>
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">
-                        Nombre de categoría
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={nuevaCatNombre}
-                        onChange={(e) => setNuevaCatNombre(e.target.value)}
-                        placeholder="Ej. Pasteles, Flanes, Galletas"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={guardando}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm py-3 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>{guardando ? 'Guardando...' : 'Guardar categoría'}</span>
-                    </button>
-                  </form>
-
-                  <div className="md:col-span-7 space-y-3">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-display font-bold text-xl">
                       Categorías ({categorias.length})
                     </h2>
-                    {categorias.length === 0 ? (
-                      <div className="card-artesanal rounded-3xl p-6 text-sm text-[#5C3422]">
-                        Aún no hay categorías creadas.
-                      </div>
-                    ) : (
-                      categorias.map((cat) => (
+                    <button
+                      type="button"
+                      onClick={() => abrirModalCrear('categoria')}
+                      className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Crear categoría</span>
+                    </button>
+                  </div>
+
+                  {categorias.length === 0 ? (
+                    <div className="card-artesanal rounded-3xl p-6 text-sm text-[#5C3422]">
+                      Aún no hay categorías creadas.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {categorias.map((cat) => (
                         <div
                           key={cat.id}
                           className="card-artesanal rounded-2xl p-4 flex items-center justify-between gap-3"
@@ -1108,156 +995,81 @@ export function DashboardAdmin() {
                             </button>
                           </div>
                         </div>
-                      ))
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* PESTAÑA 3: EVENTOS */}
               {pestana === 'eventos' && (
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                  <form
-                    onSubmit={crearNuevoEvento}
-                    className="xl:col-span-6 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
-                  >
-                    <h2 className="font-display font-bold text-xl">Nuevo evento</h2>
-
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">Título</label>
-                      <input
-                        type="text"
-                        required
-                        value={nuevoEvTitulo}
-                        onChange={(e) => setNuevoEvTitulo(e.target.value)}
-                        placeholder="Ej. Bodas, Cumpleaños, Bautizos"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">
-                        Resumen / Descripción del evento
-                      </label>
-                      <textarea
-                        rows={3}
-                        required
-                        value={nuevoEvResumen}
-                        onChange={(e) => setNuevoEvResumen(e.target.value)}
-                        placeholder="Ej. Pasteles temáticos, golosinas, mesas dulces y detalles personalizados."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="block text-xs font-extrabold uppercase">Imagen</label>
-                      {nuevoEvImagenUrl && (
-                        <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
-                          <img
-                            src={nuevoEvImagenUrl}
-                            alt="Vista previa del evento"
-                            className="max-h-40 w-auto object-contain rounded-xl"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          type="url"
-                          value={nuevoEvImagenUrl}
-                          onChange={(e) => setNuevoEvImagenUrl(e.target.value)}
-                          placeholder="https://... o sube una imagen"
-                          className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-xs"
-                        />
-                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>Subir foto</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const archivo = e.target.files?.[0];
-                              e.target.value = '';
-                              await manejarSubidaArchivo(
-                                archivo,
-                                'eventos',
-                                setNuevoEvImagenUrl
-                              );
-                            }}
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={nuevoEvActivo}
-                        onChange={(e) => setNuevoEvActivo(e.target.checked)}
-                        className="w-4 h-4 accent-[#3B1E12]"
-                      />
-                      <span>Mostrar en sección de eventos</span>
-                    </label>
-
-                    <button
-                      type="submit"
-                      disabled={guardando}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm py-3 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
-                    >
-                      <Save className="w-4 h-4" />
-                      <span>{guardando ? 'Guardando...' : 'Guardar evento'}</span>
-                    </button>
-                  </form>
-
-                  <div className="xl:col-span-6 space-y-3">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-display font-bold text-xl">Eventos ({eventos.length})</h2>
-                    {eventos.map((ev) => (
-                      <div
-                        key={ev.id}
-                        className="card-artesanal rounded-2xl p-4 flex items-start justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          {ev.imagen_url && (
-                            <img
-                              src={ev.imagen_url}
-                              alt={ev.titulo}
-                              className="w-16 h-16 rounded-xl object-cover border border-[#3B1E12] shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <h3 className="font-display font-bold text-base">{ev.titulo}</h3>
-                            <p className="text-xs text-[#5C3422] mt-0.5">
-                              {ev.resumen || ev.detalles}
-                            </p>
+                    <button
+                      type="button"
+                      onClick={() => abrirModalCrear('evento')}
+                      className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Crear evento</span>
+                    </button>
+                  </div>
+
+                  {eventos.length === 0 ? (
+                    <div className="card-artesanal rounded-3xl p-6 text-sm text-[#5C3422]">
+                      Aún no hay eventos creados.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {eventos.map((ev) => (
+                        <div
+                          key={ev.id}
+                          className="card-artesanal rounded-2xl p-4 flex items-start justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            {ev.imagen_url && (
+                              <img
+                                src={ev.imagen_url}
+                                alt={ev.titulo}
+                                className="w-16 h-16 rounded-xl object-cover border border-[#3B1E12] shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="font-display font-bold text-base">{ev.titulo}</h3>
+                              <p className="text-xs text-[#5C3422] mt-0.5">
+                                {ev.resumen || ev.detalles}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => abrirModalEditarEvento(ev)}
+                              aria-label="Editar evento"
+                              className="p-2 rounded-xl bg-[#E8F3FD] hover:bg-[#d2e8fc] border border-[#3B1E12] cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setObjetivoEliminar({
+                                  tipo: 'evento',
+                                  id: ev.id,
+                                  nombre: ev.titulo,
+                                })
+                              }
+                              aria-label="Eliminar evento"
+                              className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => abrirModalEditarEvento(ev)}
-                            aria-label="Editar evento"
-                            className="p-2 rounded-xl bg-[#E8F3FD] hover:bg-[#d2e8fc] border border-[#3B1E12] cursor-pointer"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setObjetivoEliminar({
-                                tipo: 'evento',
-                                id: ev.id,
-                                nombre: ev.titulo,
-                              })
-                            }
-                            aria-label="Eliminar evento"
-                            className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1387,6 +1199,381 @@ export function DashboardAdmin() {
           )}
         </main>
       </div>
+
+      {/* MODAL CREAR PRODUCTO */}
+      {modalCrearAbierto === 'producto' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
+          onClick={() => solicitarCancelarCreacion('producto')}
+        >
+          <div
+            className="w-full max-w-2xl rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">
+                Nuevo producto
+              </h2>
+              <button
+                type="button"
+                onClick={() => solicitarCancelarCreacion('producto')}
+                aria-label="Cerrar modal de nuevo producto"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={crearNuevoProducto} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">Nombre</label>
+                <input
+                  type="text"
+                  required
+                  value={nuevoProdNombre}
+                  onChange={(e) => setNuevoProdNombre(e.target.value)}
+                  placeholder="Ej. Pastel Tres Leches"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-extrabold uppercase mb-1">
+                    Categoría
+                  </label>
+                  <select
+                    value={nuevoProdCategoriaId}
+                    onChange={(e) => setNuevoProdCategoriaId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                  >
+                    <option value="">Sin categoría</option>
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={nuevoProdActivo}
+                      onChange={(e) => setNuevoProdActivo(e.target.checked)}
+                      className="w-4 h-4 accent-[#3B1E12]"
+                    />
+                    <span>Visible en catálogo público</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Descripción
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={nuevoProdDescripcion}
+                  onChange={(e) => setNuevoProdDescripcion(e.target.value)}
+                  placeholder="Describe el sabor, relleno o presentación..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-extrabold uppercase">
+                  Fotografía del producto
+                </label>
+                {nuevoProdImagenUrl && (
+                  <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                    <img
+                      src={nuevoProdImagenUrl}
+                      alt="Vista previa del producto"
+                      className="max-h-40 w-auto object-contain rounded-xl"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="url"
+                    value={nuevoProdImagenUrl}
+                    onChange={(e) => setNuevoProdImagenUrl(e.target.value)}
+                    placeholder="https://... o sube una foto"
+                    className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs"
+                  />
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Subir foto</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const archivo = e.target.files?.[0];
+                        e.target.value = '';
+                        await manejarSubidaArchivo(archivo, 'productos', setNuevoProdImagenUrl);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {renderEditorVariantes(nuevoProdVariantes, setNuevoProdVariantes)}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#3B1E12]/15">
+                <button
+                  type="button"
+                  disabled={guardando}
+                  onClick={() => solicitarCancelarCreacion('producto')}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Publicar producto'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL CREAR CATEGORÍA */}
+      {modalCrearAbierto === 'categoria' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+          onClick={() => solicitarCancelarCreacion('categoria')}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">
+                Nueva categoría
+              </h2>
+              <button
+                type="button"
+                onClick={() => solicitarCancelarCreacion('categoria')}
+                aria-label="Cerrar modal de nueva categoría"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={crearNuevaCategoria} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Nombre de categoría
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={nuevaCatNombre}
+                  onChange={(e) => setNuevaCatNombre(e.target.value)}
+                  placeholder="Ej. Pasteles, Flanes, Galletas"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={guardando}
+                  onClick={() => solicitarCancelarCreacion('categoria')}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Guardar categoría'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL CREAR EVENTO */}
+      {modalCrearAbierto === 'evento' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
+          onClick={() => solicitarCancelarCreacion('evento')}
+        >
+          <div
+            className="w-full max-w-xl rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">
+                Nuevo evento
+              </h2>
+              <button
+                type="button"
+                onClick={() => solicitarCancelarCreacion('evento')}
+                aria-label="Cerrar modal de nuevo evento"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={crearNuevoEvento} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">Título</label>
+                <input
+                  type="text"
+                  required
+                  value={nuevoEvTitulo}
+                  onChange={(e) => setNuevoEvTitulo(e.target.value)}
+                  placeholder="Ej. Bodas, Cumpleaños, Bautizos"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Resumen / Descripción del evento
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={nuevoEvResumen}
+                  onChange={(e) => setNuevoEvResumen(e.target.value)}
+                  placeholder="Ej. Pasteles temáticos, golosinas, mesas dulces y detalles personalizados."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-extrabold uppercase">Imagen</label>
+                {nuevoEvImagenUrl && (
+                  <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                    <img
+                      src={nuevoEvImagenUrl}
+                      alt="Vista previa del evento"
+                      className="max-h-40 w-auto object-contain rounded-xl"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="url"
+                    value={nuevoEvImagenUrl}
+                    onChange={(e) => setNuevoEvImagenUrl(e.target.value)}
+                    placeholder="https://... o sube una imagen"
+                    className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs"
+                  />
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Subir foto</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const archivo = e.target.files?.[0];
+                        e.target.value = '';
+                        await manejarSubidaArchivo(archivo, 'eventos', setNuevoEvImagenUrl);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={nuevoEvActivo}
+                  onChange={(e) => setNuevoEvActivo(e.target.checked)}
+                  className="w-4 h-4 accent-[#3B1E12]"
+                />
+                <span>Mostrar en sección de eventos</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#3B1E12]/15">
+                <button
+                  type="button"
+                  disabled={guardando}
+                  onClick={() => solicitarCancelarCreacion('evento')}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Guardar evento'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* NOTIFICACIÓN DE CONFIRMACIÓN AL CANCELAR FORMULARIO DE CREACIÓN */}
+      {confirmarCancelarCreacion && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setConfirmarCancelarCreacion(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-amber-100 border-2 border-amber-700 text-amber-900 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-display font-extrabold text-lg text-[#3B1E12]">
+                  ¿Cancelar formulario?
+                </h2>
+                <p className="text-xs sm:text-sm text-[#5C3422] mt-1 leading-relaxed">
+                  Acepta cancelar para cerrar y descartar los datos ingresados, o elige seguir
+                  llenando el formulario.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmarCancelarCreacion(null)}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5EAE0] text-xs sm:text-sm font-extrabold text-[#3B1E12] border-2 border-[#3B1E12] cursor-pointer"
+              >
+                Seguir llenando
+              </button>
+              <button
+                type="button"
+                onClick={aceptarCancelarCreacion}
+                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs sm:text-sm font-extrabold text-white border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL EDITAR PRODUCTO */}
       {editProdDraft && (
