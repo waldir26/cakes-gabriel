@@ -114,11 +114,11 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
 
             <div className="overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-6 space-y-4">
               {eventoActivo.imagen_url && (
-                <div className="aspect-[16/9] rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0]">
+                <div className="rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center">
                   <img
                     src={eventoActivo.imagen_url}
                     alt={eventoActivo.titulo}
-                    className="w-full h-full object-cover"
+                    className="w-full h-auto max-h-[55vh] object-contain"
                   />
                 </div>
               )}
