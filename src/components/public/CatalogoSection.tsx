@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CakeSlice, CheckCircle2, ChevronDown, Clock, Sparkles, XCircle } from 'lucide-react';
+import {
+  CakeSlice,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Sparkles,
+  XCircle,
+} from 'lucide-react';
 import type { Categoria, EstadoDisponibilidad, Producto } from '../../types/catalogo';
 import { formatearPrecio } from '../../utils/whatsapp';
 
@@ -90,6 +98,15 @@ export function CatalogoSection({
 
   const productosVisibles = productosFiltrados.slice(0, limiteVisible);
   const hayMas = productosFiltrados.length > productosVisibles.length;
+  const puedeOcultar = limiteVisible > LIMITE_INICIAL && productosFiltrados.length > LIMITE_INICIAL;
+
+  function ocultarExpandidos() {
+    setLimiteVisible(LIMITE_INICIAL);
+    const seccionCatalogo = document.getElementById('catalogo');
+    if (seccionCatalogo) {
+      seccionCatalogo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 
   function renderTarjetaProducto(producto: Producto) {
     const variantes = producto.producto_variantes || [];
@@ -267,16 +284,32 @@ export function CatalogoSection({
               {productosVisibles.map((producto) => renderTarjetaProducto(producto))}
             </div>
 
-            {hayMas && (
+            {(hayMas || puedeOcultar) && (
               <div className="pt-2 flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setLimiteVisible((prev) => prev + PASO_CARGA)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-white hover:bg-[#FDF8F2] text-[#3B1E12] text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-[transform,background-color] duration-150 ease-out active:translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
-                >
-                  <span>Mostrar más</span>
-                  <ChevronDown className="w-4 h-4 text-[#1D5FA7]" />
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  {hayMas && (
+                    <button
+                      type="button"
+                      onClick={() => setLimiteVisible((prev) => prev + PASO_CARGA)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-white hover:bg-[#FDF8F2] text-[#3B1E12] text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-[transform,background-color] duration-150 ease-out active:translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
+                    >
+                      <span>Mostrar más</span>
+                      <ChevronDown className="w-4 h-4 text-[#1D5FA7]" />
+                    </button>
+                  )}
+
+                  {puedeOcultar && (
+                    <button
+                      type="button"
+                      onClick={ocultarExpandidos}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-[#FDF8F2] hover:bg-white text-[#3B1E12] text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-[transform,background-color] duration-150 ease-out active:translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
+                    >
+                      <span>Ocultar</span>
+                      <ChevronUp className="w-4 h-4 text-[#3B1E12]" />
+                    </button>
+                  )}
+                </div>
+
                 <span className="text-[11px] sm:text-xs font-semibold text-[#5C3422] tabular-nums">
                   Mostrando {productosVisibles.length} de {productosFiltrados.length}
                 </span>
