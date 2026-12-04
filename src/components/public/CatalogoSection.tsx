@@ -13,12 +13,6 @@ interface CatalogoSectionProps {
   onSeleccionarProducto: (producto: Producto) => void;
 }
 
-interface GrupoCategoria {
-  id: string;
-  nombre: string;
-  productos: Producto[];
-}
-
 function resumenEstadoProducto(producto: Producto): {
   texto: string;
   clases: string;
@@ -71,60 +65,31 @@ export function CatalogoSection({
   cargando,
   onSeleccionarProducto,
 }: CatalogoSectionProps) {
-  const [categoriaActiva, setCategoriaActiva] = useState<string>('todos');
-  const [visiblesPorGrupo, setVisiblesPorGrupo] = useState<Record<string, number>>({});
+  const [categoriaActiva, setCategoriaActiva] = useState<string>('');
+  const [limiteVisible, setLimiteVisible] = useState<number>(LIMITE_INICIAL);
 
   useEffect(() => {
-    setVisiblesPorGrupo({});
+    if (categorias.length > 0 && !categorias.some((c) => c.id === categoriaActiva)) {
+      setCategoriaActiva(categorias[0].id);
+    }
+  }, [categorias, categoriaActiva]);
+
+  useEffect(() => {
+    setLimiteVisible(LIMITE_INICIAL);
   }, [categoriaActiva]);
 
-  const gruposVisibles = useMemo<GrupoCategoria[]>(() => {
-    if (categoriaActiva !== 'todos') {
-      const cat = categorias.find((c) => c.id === categoriaActiva);
-      const filtrados = productos.filter((p) => p.categoria_id === categoriaActiva);
-      return [
-        {
-          id: categoriaActiva,
-          nombre: cat?.nombre || 'Productos',
-          productos: filtrados,
-        },
-      ];
-    }
+  const categoriaSeleccionada = useMemo(
+    () => categorias.find((c) => c.id === categoriaActiva) || null,
+    [categorias, categoriaActiva]
+  );
 
-    const grupos: GrupoCategoria[] = [];
+  const productosFiltrados = useMemo(() => {
+    if (!categoriaActiva) return [];
+    return productos.filter((p) => p.categoria_id === categoriaActiva);
+  }, [productos, categoriaActiva]);
 
-    for (const cat of categorias) {
-      const deCategoria = productos.filter((p) => p.categoria_id === cat.id);
-      if (deCategoria.length > 0) {
-        grupos.push({
-          id: cat.id,
-          nombre: cat.nombre,
-          productos: deCategoria,
-        });
-      }
-    }
-
-    const idsCategorias = new Set(categorias.map((c) => c.id));
-    const sinCategoria = productos.filter(
-      (p) => !p.categoria_id || !idsCategorias.has(p.categoria_id)
-    );
-    if (sinCategoria.length > 0) {
-      grupos.push({
-        id: 'sin-categoria',
-        nombre: 'Otros productos',
-        productos: sinCategoria,
-      });
-    }
-
-    return grupos;
-  }, [categorias, productos, categoriaActiva]);
-
-  function expandirGrupo(grupoId: string) {
-    setVisiblesPorGrupo((prev) => ({
-      ...prev,
-      [grupoId]: (prev[grupoId] ?? LIMITE_INICIAL) + PASO_CARGA,
-    }));
-  }
+  const productosVisibles = productosFiltrados.slice(0, limiteVisible);
+  const hayMas = productosFiltrados.length > productosVisibles.length;
 
   function renderTarjetaProducto(producto: Producto) {
     const variantes = producto.producto_variantes || [];
@@ -222,7 +187,7 @@ export function CatalogoSection({
               Nuestros productos
             </h2>
             <p className="text-[#5C3422] text-xs sm:text-base mt-1.5 max-w-2xl leading-relaxed">
-              Pasteles, flanes, galletas y más.{' '}
+              Pasteles, flanes, gelatinas y más.{' '}
               <strong className="text-[#3B1E12] font-bold">
                 Toca cualquier producto para ver detalles
               </strong>{' '}
@@ -231,45 +196,33 @@ export function CatalogoSection({
           </div>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Filtrar productos por categoría"
-          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-5 sm:mb-7"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={categoriaActiva === 'todos'}
-            onClick={() => setCategoriaActiva('todos')}
-            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
-              categoriaActiva === 'todos'
-                ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
-                : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
-            }`}
+        {categorias.length > 0 && (
+          <div
+            role="tablist"
+            aria-label="Filtrar productos por categoría"
+            className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-5 sm:mb-7"
           >
-            Todos
-          </button>
-
-          {categorias.map((cat) => {
-            const activa = categoriaActiva === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={activa}
-                onClick={() => setCategoriaActiva(cat.id)}
-                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
-                  activa
-                    ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
-                    : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
-                }`}
-              >
-                {cat.nombre}
-              </button>
-            );
-          })}
-        </div>
+            {categorias.map((cat) => {
+              const activa = categoriaActiva === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activa}
+                  onClick={() => setCategoriaActiva(cat.id)}
+                  className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
+                    activa
+                      ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
+                      : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
+                  }`}
+                >
+                  {cat.nombre}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {cargando ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
@@ -280,63 +233,55 @@ export function CatalogoSection({
               />
             ))}
           </div>
-        ) : productos.length === 0 ||
-          gruposVisibles.every((grupo) => grupo.productos.length === 0) ? (
+        ) : categorias.length === 0 ? (
           <div className="card-artesanal rounded-3xl p-8 text-center">
             <p className="font-display font-bold text-xl text-[#3B1E12]">
-              Aún no hay productos en esta categoría
+              Pronto publicaremos nuestras categorías y productos
+            </p>
+            <p className="text-sm text-[#5C3422] mt-1">
+              Vuelve a revisar más tarde o escríbenos para consultar disponibilidad.
+            </p>
+          </div>
+        ) : productosFiltrados.length === 0 ? (
+          <div className="card-artesanal rounded-3xl p-8 text-center">
+            <p className="font-display font-bold text-xl text-[#3B1E12]">
+              Aún no hay productos en {categoriaSeleccionada?.nombre || 'esta categoría'}
             </p>
             <p className="text-sm text-[#5C3422] mt-1">
               Prueba seleccionando otra categoría o revisa más tarde.
             </p>
           </div>
         ) : (
-          <div className="space-y-10 sm:space-y-12">
-            {gruposVisibles.map((grupo) => {
-              const limiteGrupo = visiblesPorGrupo[grupo.id] ?? LIMITE_INICIAL;
-              const productosGrupoVisibles = grupo.productos.slice(0, limiteGrupo);
-              const hayMasEnGrupo = grupo.productos.length > productosGrupoVisibles.length;
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[#3B1E12] tracking-tight shrink-0">
+                {categoriaSeleccionada?.nombre}
+              </h3>
+              <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#3B1E12] border border-[#3B1E12] tabular-nums shrink-0">
+                {productosFiltrados.length}
+              </span>
+              <div className="h-0.5 flex-1 bg-[#3B1E12]/15 rounded-full" />
+            </div>
 
-              return (
-                <div key={grupo.id} className="space-y-4 sm:space-y-5">
-                  {categoriaActiva === 'todos' && (
-                    <div className="flex items-center gap-3">
-                      <h3 className="font-display font-extrabold text-xl sm:text-2xl text-[#3B1E12] tracking-tight shrink-0">
-                        {grupo.nombre}
-                      </h3>
-                      <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white text-[#3B1E12] border border-[#3B1E12] tabular-nums shrink-0">
-                        {grupo.productos.length}
-                      </span>
-                      <div className="h-0.5 flex-1 bg-[#3B1E12]/15 rounded-full" />
-                    </div>
-                  )}
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
+              {productosVisibles.map((producto) => renderTarjetaProducto(producto))}
+            </div>
 
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
-                    {productosGrupoVisibles.map((producto) => renderTarjetaProducto(producto))}
-                  </div>
-
-                  {hayMasEnGrupo && (
-                    <div className="pt-2 flex flex-col items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => expandirGrupo(grupo.id)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-white hover:bg-[#FDF8F2] text-[#3B1E12] text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-[transform,background-color] duration-150 ease-out active:translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
-                      >
-                        <span>
-                          {categoriaActiva === 'todos'
-                            ? `Mostrar más de ${grupo.nombre}`
-                            : 'Mostrar más'}
-                        </span>
-                        <ChevronDown className="w-4 h-4 text-[#1D5FA7]" />
-                      </button>
-                      <span className="text-[11px] sm:text-xs font-semibold text-[#5C3422] tabular-nums">
-                        Mostrando {productosGrupoVisibles.length} de {grupo.productos.length}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {hayMas && (
+              <div className="pt-2 flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setLimiteVisible((prev) => prev + PASO_CARGA)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-white hover:bg-[#FDF8F2] text-[#3B1E12] text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-[transform,background-color] duration-150 ease-out active:translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
+                >
+                  <span>Mostrar más</span>
+                  <ChevronDown className="w-4 h-4 text-[#1D5FA7]" />
+                </button>
+                <span className="text-[11px] sm:text-xs font-semibold text-[#5C3422] tabular-nums">
+                  Mostrando {productosVisibles.length} de {productosFiltrados.length}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
