@@ -6,13 +6,14 @@ import { EntradaAnimada } from '../components/public/EntradaAnimada';
 
 export function EventosPage() {
   const { datos, cargando } = useOutletContext<ContextoCatalogoPublico>();
-  const numeroWhatsapp = datos.configuracion.whatsapp_numero || '50372836123';
+  const numeroWhatsapp = datos?.configuracion?.whatsapp_numero || '50372836123';
+  const eventos = datos?.eventos ?? [];
 
   return (
     <>
       <EntradaAnimada direccion="derecha">
         <EventosSection
-          eventos={datos.eventos}
+          eventos={eventos}
           whatsappNumero={numeroWhatsapp}
           cargando={cargando}
         />

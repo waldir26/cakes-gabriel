@@ -15,32 +15,40 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-[#FDF8F2]/90 backdrop-blur-md border-b-2 border-[#3B1E12]/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
+      <header className="sticky top-0 z-30 bg-[#FDF8F2]/92 backdrop-blur-md border-b-2 border-[#3B1E12]/12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="flex items-center gap-3 group min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12]"
+          >
             <img
               src="/logo.png"
               alt="Cake's Gabriel"
-              className="w-11 h-11 md:w-13 md:h-13 object-contain transition-transform duration-200 group-hover:scale-105"
+              className="w-11 h-11 md:w-13 md:h-13 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
-            <div>
-              <span className="font-display font-extrabold text-lg md:text-xl text-[#3B1E12] block leading-none">
+            <div className="min-w-0">
+              <span className="font-display font-extrabold text-lg md:text-xl text-[#3B1E12] block leading-none truncate">
                 Cake&apos;s Gabriel
               </span>
-              <span className="text-[11px] font-medium text-[#5C3422]">
+              <span className="text-[11px] font-semibold text-[#5C3422] truncate block mt-0.5">
                 Pastelería Artesanal
               </span>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#3B1E12]">
+          <nav
+            aria-label="Navegación principal"
+            className="hidden md:flex items-center gap-7 text-sm font-bold text-[#3B1E12]"
+          >
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
-                isActive
-                  ? 'text-[#68A8E8] font-extrabold transition-colors'
-                  : 'hover:text-[#68A8E8] transition-colors'
+                `py-1 border-b-2 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                  isActive
+                    ? 'text-[#1D5FA7] font-extrabold border-[#68A8E8]'
+                    : 'border-transparent hover:text-[#1D5FA7]'
+                }`
               }
             >
               Catálogo
@@ -48,9 +56,11 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             <NavLink
               to="/eventos"
               className={({ isActive }) =>
-                isActive
-                  ? 'text-[#68A8E8] font-extrabold transition-colors'
-                  : 'hover:text-[#68A8E8] transition-colors'
+                `py-1 border-b-2 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                  isActive
+                    ? 'text-[#1D5FA7] font-extrabold border-[#68A8E8]'
+                    : 'border-transparent hover:text-[#1D5FA7]'
+                }`
               }
             >
               Eventos
@@ -58,9 +68,11 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             <NavLink
               to="/ubicacion"
               className={({ isActive }) =>
-                isActive
-                  ? 'text-[#68A8E8] font-extrabold transition-colors'
-                  : 'hover:text-[#68A8E8] transition-colors'
+                `py-1 border-b-2 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                  isActive
+                    ? 'text-[#1D5FA7] font-extrabold border-[#68A8E8]'
+                    : 'border-transparent hover:text-[#1D5FA7]'
+                }`
               }
             >
               Horarios y Ubicación
@@ -71,9 +83,9 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             href={urlWhatsappGeneral}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#3B1E12] hover:bg-[#5C3422] text-[#FDF8F2] text-xs sm:text-sm font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full border-2 border-[#3B1E12] shadow-[2px_2px_0px_#68A8E8] transition-transform active:translate-y-0.5"
+            className="inline-flex items-center gap-2 bg-[#3B1E12] hover:bg-[#5C3422] text-[#FDF8F2] text-xs sm:text-sm font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full border-2 border-[#3B1E12] shadow-[2px_2px_0px_#68A8E8] transition-transform active:translate-y-0.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDF8F2]"
           >
-            <IconoWhatsApp className="w-4 h-4 text-[#25D366]" />
+            <IconoWhatsApp className="w-4 h-4 text-[#25D366] shrink-0" />
             <span>Pedir ahora</span>
           </a>
         </div>
@@ -88,8 +100,8 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             to="/"
             end
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center py-1 transition-colors ${
-                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              `flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                isActive ? 'text-[#1D5FA7] font-extrabold bg-[#E8F3FD]/80' : 'text-[#3B1E12]'
               }`
             }
           >
@@ -99,8 +111,8 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
           <NavLink
             to="/eventos"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center py-1 transition-colors ${
-                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              `flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                isActive ? 'text-[#1D5FA7] font-extrabold bg-[#E8F3FD]/80' : 'text-[#3B1E12]'
               }`
             }
           >
@@ -110,8 +122,8 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
           <NavLink
             to="/ubicacion"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center py-1 transition-colors ${
-                isActive ? 'text-[#68A8E8] font-extrabold' : 'text-[#3B1E12]'
+              `flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                isActive ? 'text-[#1D5FA7] font-extrabold bg-[#E8F3FD]/80' : 'text-[#3B1E12]'
               }`
             }
           >

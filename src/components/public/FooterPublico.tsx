@@ -37,10 +37,10 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
               <img
                 src="/logo.png"
                 alt="Cake's Gabriel"
-                className="w-14 h-14 object-contain bg-[#FDF8F2] rounded-2xl p-1"
+                className="w-14 h-14 object-contain bg-[#FDF8F2] rounded-2xl p-1 shrink-0"
               />
-              <div>
-                <p className="font-display font-extrabold text-2xl text-[#FDF8F2]">
+              <div className="min-w-0">
+                <p className="font-display font-extrabold text-2xl text-[#FDF8F2] leading-tight">
                   {configuracion.nombre_negocio || "Cake's Gabriel"}
                 </p>
                 <p className="text-xs text-[#68A8E8] font-bold">
@@ -58,17 +58,26 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
             <h3 className="font-display font-bold text-lg text-[#FDF8F2]">Explorar</h3>
             <ul className="space-y-2 text-sm text-[#F5EAE0]/80">
               <li>
-                <Link to="/" className="hover:text-[#68A8E8] transition-colors">
+                <Link
+                  to="/"
+                  className="hover:text-[#68A8E8] transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
+                >
                   Catálogo de productos
                 </Link>
               </li>
               <li>
-                <Link to="/eventos" className="hover:text-[#68A8E8] transition-colors">
+                <Link
+                  to="/eventos"
+                  className="hover:text-[#68A8E8] transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
+                >
                   Bodas, cumpleaños y bautizos
                 </Link>
               </li>
               <li>
-                <Link to="/ubicacion" className="hover:text-[#68A8E8] transition-colors">
+                <Link
+                  to="/ubicacion"
+                  className="hover:text-[#68A8E8] transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
+                >
                   Horarios y ubicación
                 </Link>
               </li>
@@ -78,14 +87,14 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
           <div className="md:col-span-4 space-y-3">
             <h3 className="font-display font-bold text-lg text-[#FDF8F2]">Atención y redes</h3>
             <div className="space-y-2 text-sm text-[#F5EAE0]/85">
-              <p className="whitespace-pre-line">
+              <p className="whitespace-pre-line leading-relaxed">
                 {configuracion.horarios || 'Lunes a Sábado: 8:00 AM - 6:00 PM'}
               </p>
               <a
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#68A8E8] hover:underline font-semibold"
+                className="inline-flex items-center gap-1.5 text-[#68A8E8] hover:underline font-semibold rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
               >
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>Ver ubicación en Google Maps</span>
@@ -98,7 +107,7 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#25D366] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#25D366] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
               >
                 <IconoWhatsApp className="w-5 h-5" />
               </a>
@@ -108,7 +117,7 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
               >
                 <IconoFacebook className="w-5 h-5" />
               </a>
@@ -119,7 +128,7 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram"
-                  className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
                 >
                   <IconoInstagram className="w-5 h-5" />
                 </a>
@@ -139,7 +148,7 @@ export function FooterPublico({ configuracion }: FooterPublicoProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TikTok"
-                  className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-xl bg-[#FDF8F2]/10 hover:bg-[#68A8E8] text-[#FDF8F2] hover:text-[#3B1E12] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3B1E12]"
                 >
                   <IconoTikTok className="w-5 h-5" />
                 </a>

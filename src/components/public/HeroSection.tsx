@@ -29,7 +29,6 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
-          {/* COLUMNA IZQUIERDA: Entra desde la izquierda */}
           <EntradaAnimada
             direccion="izquierda"
             retrasoMs={80}
@@ -49,15 +48,15 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
             </h1>
 
             <p className="text-[#5C3422] text-base sm:text-lg leading-relaxed max-w-xl mx-auto md:mx-0 mb-7">
-              Explora nuestro catálogo de pasteles, flanes, galletas y muchos más, además de
-              arreglos personalizados. Elige el tamaño que mejor se adapte a tu celebración y haz tu
-              pedido directo por WhatsApp de forma rápida y sencilla.
+              Explora nuestro catálogo de pasteles, flanes, galletas y más. Elige el tamaño que
+              mejor se adapte a tu celebración y coordina tu pedido directo por WhatsApp de forma
+              rápida y sencilla.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-3.5">
               <a
                 href="#catalogo"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-all hover:-translate-y-0.5 active:translate-y-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-all hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDF8F2]"
               >
                 <span>Ver catálogo dulce</span>
                 <ArrowDown className="w-4 h-4" />
@@ -67,7 +66,7 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
                 href={urlWhatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F5EAE0] text-[#3B1E12] font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-all hover:-translate-y-0.5 active:translate-y-0"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F5EAE0] text-[#3B1E12] font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-all hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDF8F2]"
               >
                 <IconoWhatsApp className="w-5 h-5 text-[#25D366]" />
                 <span>Escribir al WhatsApp</span>
@@ -75,7 +74,6 @@ export function HeroSection({ whatsappNumero }: HeroSectionProps) {
             </div>
           </EntradaAnimada>
 
-          {/* COLUMNA DERECHA: Logo con efecto de entrada desde la derecha */}
           <EntradaAnimada
             direccion="derecha"
             retrasoMs={160}

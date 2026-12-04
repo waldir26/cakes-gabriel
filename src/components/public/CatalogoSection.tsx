@@ -19,41 +19,39 @@ function resumenEstadoProducto(producto: Producto): {
   if (variantes.length === 0) {
     return {
       texto: 'Disponible',
-      clases: 'bg-emerald-100 text-emerald-900 border-emerald-700',
+      clases: 'bg-emerald-100 text-emerald-950 border-emerald-800',
       Icono: CheckCircle2,
     };
   }
 
-  const hayDisponible = variantes.some((v) => v.estado === 'disponible');
-  if (hayDisponible) {
+  if (variantes.some((v) => v.estado === 'disponible')) {
     return {
       texto: 'Disponible',
-      clases: 'bg-emerald-100 text-emerald-900 border-emerald-700',
+      clases: 'bg-emerald-100 text-emerald-950 border-emerald-800',
       Icono: CheckCircle2,
     };
   }
 
-  const hayAgotado = variantes.some((v) => v.estado === 'agotado');
-  if (hayAgotado) {
+  if (variantes.some((v) => v.estado === 'agotado')) {
     return {
       texto: 'Agotado',
-      clases: 'bg-amber-100 text-amber-950 border-amber-700',
+      clases: 'bg-amber-100 text-amber-950 border-amber-800',
       Icono: Clock,
     };
   }
 
-  const estadoGeneral: EstadoDisponibilidad = variantes[0].estado;
-  if (estadoGeneral === 'agotado') {
+  const estadoUnico: EstadoDisponibilidad = variantes[0].estado;
+  if (estadoUnico === 'agotado') {
     return {
       texto: 'Agotado',
-      clases: 'bg-amber-100 text-amber-950 border-amber-700',
+      clases: 'bg-amber-100 text-amber-950 border-amber-800',
       Icono: Clock,
     };
   }
 
   return {
     texto: 'No disponible',
-    clases: 'bg-rose-100 text-rose-900 border-rose-700',
+    clases: 'bg-rose-100 text-rose-950 border-rose-800',
     Icono: XCircle,
   };
 }
@@ -74,17 +72,16 @@ export function CatalogoSection({
   return (
     <section id="catalogo" className="bg-[#F5EAE0] py-12 md:py-20">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6">
-        {/* Encabezado de sección */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-[#3B1E12] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] mb-3">
               <CakeSlice className="w-3.5 h-3.5 text-[#68A8E8]" />
               Catálogo Dulce
             </span>
-            <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#3B1E12]">
+            <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-[#3B1E12] tracking-tight">
               Nuestros productos
             </h2>
-            <p className="text-[#5C3422] text-xs sm:text-base mt-1.5 max-w-2xl">
+            <p className="text-[#5C3422] text-xs sm:text-base mt-1.5 max-w-2xl leading-relaxed">
               Pasteles, flanes, galletas y más.{' '}
               <strong className="text-[#3B1E12] font-bold">
                 Toca cualquier producto para elegir el tamaño que desees
@@ -94,12 +91,17 @@ export function CatalogoSection({
           </div>
         </div>
 
-        {/* Filtros por categoría */}
-        <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-5 sm:mb-7">
+        <div
+          role="tablist"
+          aria-label="Filtrar productos por categoría"
+          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 mb-5 sm:mb-7"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={categoriaActiva === 'todos'}
             onClick={() => setCategoriaActiva('todos')}
-            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
+            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
               categoriaActiva === 'todos'
                 ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                 : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -114,8 +116,10 @@ export function CatalogoSection({
               <button
                 key={cat.id}
                 type="button"
+                role="tab"
+                aria-selected={activa}
                 onClick={() => setCategoriaActiva(cat.id)}
-                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer ${
+                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
                   activa
                     ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                     : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -127,13 +131,12 @@ export function CatalogoSection({
           })}
         </div>
 
-        {/* Estados de carga o vacío */}
         {cargando ? (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-64 sm:h-80 rounded-2xl sm:rounded-3xl bg-white/70 border-2 border-[#3B1E12]/20 animate-pulse p-3 sm:p-4"
+                className="h-64 sm:h-80 rounded-2xl sm:rounded-3xl bg-white/75 border-2 border-[#3B1E12]/20 animate-pulse p-3 sm:p-4"
               />
             ))}
           </div>
@@ -156,13 +159,16 @@ export function CatalogoSection({
               const EstadoIcono = estado.Icono;
 
               return (
-                <article
+                <button
                   key={producto.id}
+                  type="button"
                   onClick={() => onSeleccionarProducto(producto)}
-                  className="card-artesanal rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col cursor-pointer group min-w-0"
+                  aria-label={`${producto.nombre} — ${estado.texto}, ${
+                    precioMenor !== null ? `desde ${formatearPrecio(precioMenor)}` : 'consultar precio'
+                  }`}
+                  className="card-artesanal rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-left cursor-pointer group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
                 >
-                  {/* Fotografía */}
-                  <div className="relative aspect-square sm:aspect-[4/3] bg-[#FDF8F2] border-b-2 border-[#3B1E12] overflow-hidden">
+                  <div className="w-full relative aspect-square sm:aspect-[4/3] bg-[#FDF8F2] border-b-2 border-[#3B1E12] overflow-hidden">
                     {producto.imagen_url ? (
                       <img
                         src={producto.imagen_url}
@@ -177,7 +183,6 @@ export function CatalogoSection({
                       </div>
                     )}
 
-                    {/* Etiqueta de estado */}
                     <span
                       className={`absolute top-2 left-2 sm:top-3 sm:left-3 inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-extrabold border ${estado.clases}`}
                     >
@@ -185,7 +190,6 @@ export function CatalogoSection({
                       <span className="truncate">{estado.texto}</span>
                     </span>
 
-                    {/* Etiqueta de categoría */}
                     {producto.categorias?.nombre && (
                       <span className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 max-w-[85%] truncate px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-[#FDF8F2] text-[#3B1E12] border border-[#3B1E12]">
                         {producto.categorias.nombre}
@@ -193,8 +197,7 @@ export function CatalogoSection({
                     )}
                   </div>
 
-                  {/* Información */}
-                  <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
+                  <div className="w-full p-3 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
                     <div className="min-w-0">
                       <h3 className="font-display font-bold text-sm sm:text-xl text-[#3B1E12] group-hover:text-[#2b6cb0] transition-colors leading-snug line-clamp-1 sm:line-clamp-2">
                         {producto.nombre}
@@ -211,7 +214,7 @@ export function CatalogoSection({
                             ? `${variantes.length} tamaños · Desde`
                             : 'Precio'}
                         </span>
-                        <span className="font-display font-extrabold text-sm sm:text-lg text-[#3B1E12]">
+                        <span className="font-display font-extrabold text-sm sm:text-lg text-[#3B1E12] tabular-nums">
                           {precioMenor !== null ? formatearPrecio(precioMenor) : 'Consultar'}
                         </span>
                       </div>
@@ -221,7 +224,7 @@ export function CatalogoSection({
                       </span>
                     </div>
                   </div>
-                </article>
+                </button>
               );
             })}
           </div>

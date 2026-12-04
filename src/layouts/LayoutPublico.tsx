@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { obtenerCatalogoPublico, type DatosPublicosCatalogo } from '../services/catalogoService';
 import { NavbarPublica } from '../components/public/NavbarPublica';
@@ -7,6 +7,8 @@ import { FooterPublico } from '../components/public/FooterPublico';
 export interface ContextoCatalogoPublico {
   datos: DatosPublicosCatalogo;
   cargando: boolean;
+  errorCarga: boolean;
+  reintentarCarga: () => void;
 }
 
 const ESTADO_INICIAL: DatosPublicosCatalogo = {
@@ -30,24 +32,40 @@ const ESTADO_INICIAL: DatosPublicosCatalogo = {
 export function LayoutPublico() {
   const [datos, setDatos] = useState<DatosPublicosCatalogo>(ESTADO_INICIAL);
   const [cargando, setCargando] = useState<boolean>(true);
+  const [errorCarga, setErrorCarga] = useState<boolean>(false);
+
+  const cargarDatos = useCallback(async (esActivo?: () => boolean) => {
+    const estaActivo = () => (esActivo ? esActivo() : true);
+    if (estaActivo()) {
+      setCargando(true);
+      setErrorCarga(false);
+    }
+
+    try {
+      const res = await obtenerCatalogoPublico();
+      if (estaActivo()) {
+        setDatos(res);
+      }
+    } catch (err) {
+      console.error('Error al cargar catálogo público:', err);
+      if (estaActivo()) {
+        setErrorCarga(true);
+      }
+    } finally {
+      if (estaActivo()) {
+        setCargando(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let montado = true;
-    obtenerCatalogoPublico()
-      .then((res) => {
-        if (montado) setDatos(res);
-      })
-      .catch((err) => {
-        console.error('Error al cargar catálogo público:', err);
-      })
-      .finally(() => {
-        if (montado) setCargando(false);
-      });
+    void cargarDatos(() => montado);
 
     return () => {
       montado = false;
     };
-  }, []);
+  }, [cargarDatos]);
 
   const numeroWhatsapp = datos.configuracion.whatsapp_numero || '50372836123';
 
@@ -55,8 +73,33 @@ export function LayoutPublico() {
     <div className="min-h-screen flex flex-col bg-[#FDF8F2] text-[#3B1E12] overflow-x-clip">
       <NavbarPublica whatsappNumero={numeroWhatsapp} />
 
-      <main className="flex-1">
-        <Outlet context={{ datos, cargando } satisfies ContextoCatalogoPublico} />
+      <main id="contenido-principal" tabIndex={-1} className="flex-1 focus:outline-none">
+        {errorCarga && !cargando && (
+          <div className="bg-[#F5EAE0] border-b-2 border-[#3B1E12]/20">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#3B1E12]">
+              <span>
+                No se pudieron actualizar los datos en tiempo real. Mostrando información base.
+              </span>
+              <button
+                type="button"
+                onClick={() => void cargarDatos()}
+                className="font-extrabold underline hover:text-[#1D5FA7] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] rounded-xs"
+              >
+                Reintentar
+              </button>
+            </div>
+          </div>
+        )}
+        <Outlet
+          context={
+            {
+              datos,
+              cargando,
+              errorCarga,
+              reintentarCarga: () => void cargarDatos(),
+            } satisfies ContextoCatalogoPublico
+          }
+        />
       </main>
 
       <FooterPublico configuracion={datos.configuracion} />

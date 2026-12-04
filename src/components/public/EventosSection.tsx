@@ -41,7 +41,16 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
     body.style.width = '100%';
     body.style.scrollBehavior = 'auto';
 
+    function manejarTeclado(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setEventoActivo(null);
+      }
+    }
+
+    window.addEventListener('keydown', manejarTeclado);
+
     return () => {
+      window.removeEventListener('keydown', manejarTeclado);
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
       body.style.position = prevBodyPosition;
@@ -70,6 +79,11 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
       )
     : '';
 
+  const urlWhatsappCotizacion = crearUrlWhatsApp(
+    whatsappNumero,
+    "¡Hola Cake's Gabriel! Me gustaría consultar disponibilidad y opciones para un evento."
+  );
+
   const modalPortal = eventoActivo
     ? createPortal(
         <div
@@ -92,7 +106,7 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                 type="button"
                 onClick={() => setEventoActivo(null)}
                 aria-label="Cerrar información del evento"
-                className="w-10 h-10 rounded-full bg-white hover:bg-[#3B1E12] text-[#3B1E12] hover:text-[#FDF8F2] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#3B1E12] text-[#3B1E12] hover:text-[#FDF8F2] border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8]"
               >
                 <X className="w-5 h-5 stroke-[2.5]" />
               </button>
@@ -112,11 +126,11 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
               <div>
                 <h3
                   id="titulo-modal-evento"
-                  className="font-display font-extrabold text-2xl text-[#3B1E12]"
+                  className="font-display font-extrabold text-2xl text-[#3B1E12] tracking-tight"
                 >
                   {eventoActivo.titulo}
                 </h3>
-                <p className="text-sm font-semibold text-[#5C3422] mt-1">
+                <p className="text-sm font-semibold text-[#5C3422] mt-1 leading-relaxed">
                   {eventoActivo.resumen}
                 </p>
               </div>
@@ -131,7 +145,7 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                 href={urlWhatsappEvento}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12]"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12]"
               >
                 <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
                 <span>Consultar este evento por WhatsApp</span>
@@ -151,10 +165,10 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
             <CalendarHeart className="w-3.5 h-3.5 text-[#68A8E8]" />
             Celebraciones Especiales
           </span>
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#3B1E12]">
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#3B1E12] tracking-tight">
             Opciones para bodas, cumpleaños, bautizos y más
           </h2>
-          <p className="text-[#5C3422] text-sm sm:text-base mt-2">
+          <p className="text-[#5C3422] text-sm sm:text-base mt-2 leading-relaxed">
             Ofrecemos propuestas pensadas para acompañar tus momentos importantes. Toca cualquier
             tarjeta para conocer más detalles.
           </p>
@@ -170,21 +184,34 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
             ))}
           </div>
         ) : eventos.length === 0 ? (
-          <div className="card-artesanal rounded-3xl p-8 text-center">
-            <p className="font-display font-bold text-xl text-[#3B1E12]">
-              Pronto publicaremos nuestros paquetes para eventos
-            </p>
-            <p className="text-sm text-[#5C3422] mt-1">
-              Igual puedes escribirnos por WhatsApp para cotizar tu boda, cumpleaños o bautizo.
-            </p>
+          <div className="card-artesanal rounded-3xl p-8 text-center space-y-4">
+            <div>
+              <p className="font-display font-bold text-xl text-[#3B1E12]">
+                Pronto publicaremos nuestros paquetes para eventos
+              </p>
+              <p className="text-sm text-[#5C3422] mt-1">
+                Igual puedes escribirnos por WhatsApp para cotizar tu boda, cumpleaños o bautizo.
+              </p>
+            </div>
+            <a
+              href={urlWhatsappCotizacion}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm px-5 py-3 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] transition-transform active:translate-y-0.5"
+            >
+              <IconoWhatsApp className="w-4 h-4 text-[#3B1E12]" />
+              <span>Cotizar evento por WhatsApp</span>
+            </a>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {eventos.map((evento) => (
-              <article
+              <button
                 key={evento.id}
+                type="button"
                 onClick={() => setEventoActivo(evento)}
-                className="relative aspect-[4/4.3] rounded-3xl overflow-hidden border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] hover:shadow-[6px_6px_0px_#3B1E12] hover:-translate-y-0.5 transition-all cursor-pointer group bg-[#3B1E12]"
+                aria-label={`Ver información de ${evento.titulo}`}
+                className="relative aspect-[4/4.3] w-full rounded-3xl overflow-hidden border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] hover:shadow-[6px_6px_0px_#3B1E12] hover:-translate-y-0.5 transition-all cursor-pointer group bg-[#3B1E12] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDF8F2]"
               >
                 {evento.imagen_url ? (
                   <img
@@ -215,7 +242,7 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                     {evento.resumen}
                   </p>
                 </div>
-              </article>
+              </button>
             ))}
           </div>
         )}

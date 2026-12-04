@@ -13,7 +13,7 @@ export function UbicacionPage() {
         <ContactoUbicacionSection configuracion={datos.configuracion} />
       </EntradaAnimada>
 
-      <BordeOrganico colorSuperior="#F5EAE0" colorInferior="#3B1E12" variante="glaseado" />
+      <BordeOrganico colorSuperior="#FDF8F2" colorInferior="#3B1E12" variante="glaseado" />
     </>
   );
 }

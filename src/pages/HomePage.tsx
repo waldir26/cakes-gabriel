@@ -44,9 +44,9 @@ export function HomePage() {
             <Sparkles className="w-3.5 h-3.5 text-[#68A8E8]" />
             A tu medida
           </span>
-          <h3 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[#3B1E12]">
+          <h2 className="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-[#3B1E12] tracking-tight">
             ¿No viste lo que buscabas? ¡Podemos armarlo juntos!
-          </h3>
+          </h2>
           <p className="text-sm sm:text-base text-[#5C3422] max-w-2xl mx-auto mt-3 leading-relaxed">
             Si buscas un tamaño especial, una combinación distinta o un detalle para una ocasión
             única que aún no aparece en el catálogo, cuéntanos tu idea por WhatsApp y revisamos
@@ -57,7 +57,7 @@ export function HomePage() {
               href={urlWhatsappPersonalizado}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-[#3B1E12] font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl border-2 border-[#3B1E12] shadow-[4px_4px_0px_#3B1E12] transition-transform active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDF8F2]"
             >
               <IconoWhatsApp className="w-5 h-5 text-[#3B1E12]" />
               <span>Contar mi idea por WhatsApp</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   CakeSlice,
   CalendarHeart,
   ChevronRight,
@@ -48,11 +49,41 @@ interface VarianteDraft {
   estado: EstadoDisponibilidad;
 }
 
+interface ProductoFormDraft {
+  nombre: string;
+  descripcion: string;
+  categoriaId: string;
+  imagenUrl: string;
+  activo: boolean;
+  variantes: VarianteDraft[];
+}
+
+interface EventoFormDraft {
+  titulo: string;
+  resumen: string;
+  detalles: string;
+  imagenUrl: string;
+  activo: boolean;
+}
+
+type ObjetivoEliminacion =
+  | { tipo: 'producto'; id: string; nombre: string }
+  | { tipo: 'categoria'; id: string; nombre: string }
+  | { tipo: 'evento'; id: string; nombre: string }
+  | null;
+
 const VARIANTE_VACIA: VarianteDraft = {
   etiqueta_tamano: 'Mediano',
   precio: '',
   estado: 'disponible',
 };
+
+function crearVariantesIniciales(): VarianteDraft[] {
+  return [
+    { etiqueta_tamano: 'Pequeño', precio: '', estado: 'disponible' },
+    { etiqueta_tamano: 'Mediano', precio: '', estado: 'disponible' },
+  ];
+}
 
 export function DashboardAdmin() {
   const [pestana, setPestana] = useState<PestanaAdmin>('productos');
@@ -77,29 +108,39 @@ export function DashboardAdmin() {
     tiktok_url: '',
   });
 
-  // Estado formulario Categoría
-  const [editCatId, setEditCatId] = useState<string | null>(null);
-  const [catNombre, setCatNombre] = useState('');
+  // --- CREAR CATEGORÍA ---
+  const [nuevaCatNombre, setNuevaCatNombre] = useState('');
 
-  // Estado formulario Producto + Variantes
+  // --- EDITAR CATEGORÍA (MODAL) ---
+  const [editCat, setEditCat] = useState<{ id: string; nombre: string } | null>(null);
+
+  // --- CREAR PRODUCTO ---
+  const [nuevoProdNombre, setNuevoProdNombre] = useState('');
+  const [nuevoProdDescripcion, setNuevoProdDescripcion] = useState('');
+  const [nuevoProdCategoriaId, setNuevoProdCategoriaId] = useState('');
+  const [nuevoProdImagenUrl, setNuevoProdImagenUrl] = useState('');
+  const [nuevoProdActivo, setNuevoProdActivo] = useState(true);
+  const [nuevoProdVariantes, setNuevoProdVariantes] = useState<VarianteDraft[]>(
+    crearVariantesIniciales()
+  );
+
+  // --- EDITAR PRODUCTO (MODAL) ---
   const [editProdId, setEditProdId] = useState<string | null>(null);
-  const [prodNombre, setProdNombre] = useState('');
-  const [prodDescripcion, setProdDescripcion] = useState('');
-  const [prodCategoriaId, setProdCategoriaId] = useState('');
-  const [prodImagenUrl, setProdImagenUrl] = useState('');
-  const [prodActivo, setProdActivo] = useState(true);
-  const [prodVariantes, setProdVariantes] = useState<VarianteDraft[]>([
-    { etiqueta_tamano: 'Pequeño', precio: '', estado: 'disponible' },
-    { etiqueta_tamano: 'Mediano', precio: '', estado: 'disponible' },
-  ]);
+  const [editProdDraft, setEditProdDraft] = useState<ProductoFormDraft | null>(null);
 
-  // Estado formulario Evento
+  // --- CREAR EVENTO ---
+  const [nuevoEvTitulo, setNuevoEvTitulo] = useState('');
+  const [nuevoEvResumen, setNuevoEvResumen] = useState('');
+  const [nuevoEvDetalles, setNuevoEvDetalles] = useState('');
+  const [nuevoEvImagenUrl, setNuevoEvImagenUrl] = useState('');
+  const [nuevoEvActivo, setNuevoEvActivo] = useState(true);
+
+  // --- EDITAR EVENTO (MODAL) ---
   const [editEvId, setEditEvId] = useState<string | null>(null);
-  const [evTitulo, setEvTitulo] = useState('');
-  const [evResumen, setEvResumen] = useState('');
-  const [evDetalles, setEvDetalles] = useState('');
-  const [evImagenUrl, setEvImagenUrl] = useState('');
-  const [evActivo, setEvActivo] = useState(true);
+  const [editEvDraft, setEditEvDraft] = useState<EventoFormDraft | null>(null);
+
+  // --- CONFIRMACIÓN DE ELIMINACIÓN (MODAL) ---
+  const [objetivoEliminar, setObjetivoEliminar] = useState<ObjetivoEliminacion>(null);
 
   async function cargarDatos() {
     setCargando(true);
@@ -109,8 +150,8 @@ export function DashboardAdmin() {
       setProductos(data.productos);
       setEventos(data.eventos);
       setConfig(data.configuracion);
-      if (!prodCategoriaId && data.categorias.length > 0) {
-        setProdCategoriaId(data.categorias[0].id);
+      if (!nuevoProdCategoriaId && data.categorias.length > 0) {
+        setNuevoProdCategoriaId(data.categorias[0].id);
       }
     } catch (err) {
       setAviso({
@@ -125,6 +166,31 @@ export function DashboardAdmin() {
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  const hayModalAbierto = Boolean(editCat || editProdDraft || editEvDraft || objetivoEliminar);
+
+  useEffect(() => {
+    if (!hayModalAbierto) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    function manejarTeclaEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !guardando) {
+        setEditCat(null);
+        setEditProdId(null);
+        setEditProdDraft(null);
+        setEditEvId(null);
+        setEditEvDraft(null);
+        setObjetivoEliminar(null);
+      }
+    }
+
+    window.addEventListener('keydown', manejarTeclaEscape);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', manejarTeclaEscape);
+    };
+  }, [hayModalAbierto, guardando]);
 
   function mostrarExito(texto: string) {
     setAviso({ tipo: 'ok', texto });
@@ -154,106 +220,57 @@ export function DashboardAdmin() {
   }
 
   // --- CATEGORÍAS ---
-  function limpiarCategoriaForm() {
-    setEditCatId(null);
-    setCatNombre('');
-  }
-
-  function prepararEditarCategoria(cat: Categoria) {
-    setEditCatId(cat.id);
-    setCatNombre(cat.nombre);
-  }
-
-  async function guardarCategoria(e: FormEvent) {
+  async function crearNuevaCategoria(e: FormEvent) {
     e.preventDefault();
-    if (!catNombre.trim()) return;
+    if (!nuevaCatNombre.trim()) return;
     setGuardando(true);
     setAviso(null);
     try {
-      const payload = { nombre: catNombre.trim() };
-      if (editCatId) {
-        await actualizarCategoria(editCatId, payload);
-        mostrarExito('Categoría actualizada.');
-      } else {
-        await crearCategoria(payload);
-        mostrarExito('Categoría creada.');
-      }
-      limpiarCategoriaForm();
+      await crearCategoria({ nombre: nuevaCatNombre.trim() });
+      setNuevaCatNombre('');
+      mostrarExito('Categoría creada.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo guardar la categoría.');
+      mostrarError(err, 'No se pudo crear la categoría.');
     } finally {
       setGuardando(false);
     }
   }
 
-  async function borrarCategoria(id: string) {
-    if (!window.confirm('¿Eliminar esta categoría?')) return;
+  function abrirModalEditarCategoria(cat: Categoria) {
+    setAviso(null);
+    setEditCat({ id: cat.id, nombre: cat.nombre });
+  }
+
+  async function guardarEdicionCategoria(e: FormEvent) {
+    e.preventDefault();
+    if (!editCat || !editCat.nombre.trim()) return;
     setGuardando(true);
     setAviso(null);
     try {
-      await eliminarCategoria(id);
-      mostrarExito('Categoría eliminada.');
+      await actualizarCategoria(editCat.id, { nombre: editCat.nombre.trim() });
+      setEditCat(null);
+      mostrarExito('Categoría actualizada.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo eliminar la categoría.');
+      mostrarError(err, 'No se pudo actualizar la categoría.');
     } finally {
       setGuardando(false);
     }
   }
 
   // --- PRODUCTOS ---
-  function limpiarProductoForm() {
-    setEditProdId(null);
-    setProdNombre('');
-    setProdDescripcion('');
-    setProdCategoriaId(categorias[0]?.id || '');
-    setProdImagenUrl('');
-    setProdActivo(true);
-    setProdVariantes([
-      { etiqueta_tamano: 'Pequeño', precio: '', estado: 'disponible' },
-      { etiqueta_tamano: 'Mediano', precio: '', estado: 'disponible' },
-    ]);
+  function limpiarFormularioNuevoProducto() {
+    setNuevoProdNombre('');
+    setNuevoProdDescripcion('');
+    setNuevoProdCategoriaId(categorias[0]?.id || '');
+    setNuevoProdImagenUrl('');
+    setNuevoProdActivo(true);
+    setNuevoProdVariantes(crearVariantesIniciales());
   }
 
-  function prepararEditarProducto(prod: Producto) {
-    setEditProdId(prod.id);
-    setProdNombre(prod.nombre);
-    setProdDescripcion(prod.descripcion);
-    setProdCategoriaId(prod.categoria_id || categorias[0]?.id || '');
-    setProdImagenUrl(prod.imagen_url || '');
-    setProdActivo(prod.activo);
-    const vars = prod.producto_variantes || [];
-    setProdVariantes(
-      vars.length > 0
-        ? vars.map((v) => ({
-            etiqueta_tamano: v.etiqueta_tamano,
-            precio: String(v.precio),
-            estado: v.estado,
-          }))
-        : [{ ...VARIANTE_VACIA }]
-    );
-  }
-
-  function actualizarFilaVariante(idx: number, campo: keyof VarianteDraft, valor: string) {
-    setProdVariantes((prev) =>
-      prev.map((item, i) => (i === idx ? { ...item, [campo]: valor } : item))
-    );
-  }
-
-  function agregarFilaVariante() {
-    setProdVariantes((prev) => [...prev, { ...VARIANTE_VACIA, etiqueta_tamano: 'Grande' }]);
-  }
-
-  function quitarFilaVariante(idx: number) {
-    setProdVariantes((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
-  }
-
-  async function guardarProducto(e: FormEvent) {
-    e.preventDefault();
-    if (!prodNombre.trim()) return;
-
-    const variantesLimpias = prodVariantes
+  function normalizarVariantes(lista: VarianteDraft[]) {
+    return lista
       .filter((v) => v.etiqueta_tamano.trim() && v.precio.trim() !== '')
       .map((v, idx) => ({
         etiqueta_tamano: v.etiqueta_tamano.trim(),
@@ -261,7 +278,13 @@ export function DashboardAdmin() {
         estado: v.estado,
         orden: idx,
       }));
+  }
 
+  async function crearNuevoProducto(e: FormEvent) {
+    e.preventDefault();
+    if (!nuevoProdNombre.trim()) return;
+
+    const variantesLimpias = normalizarVariantes(nuevoProdVariantes);
     if (variantesLimpias.length === 0) {
       setAviso({
         tipo: 'error',
@@ -273,104 +296,181 @@ export function DashboardAdmin() {
     setGuardando(true);
     setAviso(null);
     try {
-      const datosProd = {
-        nombre: prodNombre.trim(),
-        descripcion: prodDescripcion.trim(),
-        categoria_id: prodCategoriaId || null,
-        imagen_url: prodImagenUrl.trim() || null,
-        activo: prodActivo,
-      };
-
-      if (editProdId) {
-        await actualizarProductoConVariantes(editProdId, datosProd, variantesLimpias);
-        mostrarExito('Producto y tamaños actualizados.');
-      } else {
-        await crearProductoConVariantes(datosProd, variantesLimpias);
-        mostrarExito('Producto creado en el catálogo.');
-      }
-
-      limpiarProductoForm();
+      await crearProductoConVariantes(
+        {
+          nombre: nuevoProdNombre.trim(),
+          descripcion: nuevoProdDescripcion.trim(),
+          categoria_id: nuevoProdCategoriaId || null,
+          imagen_url: nuevoProdImagenUrl.trim() || null,
+          activo: nuevoProdActivo,
+        },
+        variantesLimpias
+      );
+      limpiarFormularioNuevoProducto();
+      mostrarExito('Producto creado en el catálogo.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo guardar el producto.');
+      mostrarError(err, 'No se pudo crear el producto.');
     } finally {
       setGuardando(false);
     }
   }
 
-  async function borrarProducto(id: string) {
-    if (!window.confirm('¿Eliminar este producto del catálogo?')) return;
+  function abrirModalEditarProducto(prod: Producto) {
+    setAviso(null);
+    const vars = prod.producto_variantes || [];
+    setEditProdId(prod.id);
+    setEditProdDraft({
+      nombre: prod.nombre,
+      descripcion: prod.descripcion,
+      categoriaId: prod.categoria_id || categorias[0]?.id || '',
+      imagenUrl: prod.imagen_url || '',
+      activo: prod.activo,
+      variantes:
+        vars.length > 0
+          ? vars.map((v) => ({
+              etiqueta_tamano: v.etiqueta_tamano,
+              precio: String(v.precio),
+              estado: v.estado,
+            }))
+          : [{ ...VARIANTE_VACIA }],
+    });
+  }
+
+  function cerrarModalEditarProducto() {
+    setEditProdId(null);
+    setEditProdDraft(null);
+  }
+
+  async function guardarEdicionProducto(e: FormEvent) {
+    e.preventDefault();
+    if (!editProdId || !editProdDraft || !editProdDraft.nombre.trim()) return;
+
+    const variantesLimpias = normalizarVariantes(editProdDraft.variantes);
+    if (variantesLimpias.length === 0) {
+      setAviso({
+        tipo: 'error',
+        texto: 'El producto debe tener al menos un tamaño/presentación con su precio.',
+      });
+      return;
+    }
+
     setGuardando(true);
     setAviso(null);
     try {
-      await eliminarProducto(id);
-      mostrarExito('Producto eliminado.');
+      await actualizarProductoConVariantes(
+        editProdId,
+        {
+          nombre: editProdDraft.nombre.trim(),
+          descripcion: editProdDraft.descripcion.trim(),
+          categoria_id: editProdDraft.categoriaId || null,
+          imagen_url: editProdDraft.imagenUrl.trim() || null,
+          activo: editProdDraft.activo,
+        },
+        variantesLimpias
+      );
+      cerrarModalEditarProducto();
+      mostrarExito('Producto y tamaños actualizados.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo eliminar el producto.');
+      mostrarError(err, 'No se pudo actualizar el producto.');
     } finally {
       setGuardando(false);
     }
   }
 
   // --- EVENTOS ---
-  function limpiarEventoForm() {
-    setEditEvId(null);
-    setEvTitulo('');
-    setEvResumen('');
-    setEvDetalles('');
-    setEvImagenUrl('');
-    setEvActivo(true);
+  function limpiarFormularioNuevoEvento() {
+    setNuevoEvTitulo('');
+    setNuevoEvResumen('');
+    setNuevoEvDetalles('');
+    setNuevoEvImagenUrl('');
+    setNuevoEvActivo(true);
   }
 
-  function prepararEditarEvento(ev: Evento) {
-    setEditEvId(ev.id);
-    setEvTitulo(ev.titulo);
-    setEvResumen(ev.resumen);
-    setEvDetalles(ev.detalles);
-    setEvImagenUrl(ev.imagen_url || '');
-    setEvActivo(ev.activo);
-  }
-
-  async function guardarEvento(e: FormEvent) {
+  async function crearNuevoEvento(e: FormEvent) {
     e.preventDefault();
-    if (!evTitulo.trim()) return;
+    if (!nuevoEvTitulo.trim()) return;
     setGuardando(true);
     setAviso(null);
     try {
-      const payload = {
-        titulo: evTitulo.trim(),
-        resumen: evResumen.trim(),
-        detalles: evDetalles.trim(),
-        imagen_url: evImagenUrl.trim() || null,
-        activo: evActivo,
-      };
-      if (editEvId) {
-        await actualizarEvento(editEvId, payload);
-        mostrarExito('Evento actualizado.');
-      } else {
-        await crearEvento(payload);
-        mostrarExito('Evento agregado.');
-      }
-      limpiarEventoForm();
+      await crearEvento({
+        titulo: nuevoEvTitulo.trim(),
+        resumen: nuevoEvResumen.trim(),
+        detalles: nuevoEvDetalles.trim(),
+        imagen_url: nuevoEvImagenUrl.trim() || null,
+        activo: nuevoEvActivo,
+      });
+      limpiarFormularioNuevoEvento();
+      mostrarExito('Evento agregado.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo guardar el evento.');
+      mostrarError(err, 'No se pudo crear el evento.');
     } finally {
       setGuardando(false);
     }
   }
 
-  async function borrarEvento(id: string) {
-    if (!window.confirm('¿Eliminar este evento?')) return;
+  function abrirModalEditarEvento(ev: Evento) {
+    setAviso(null);
+    setEditEvId(ev.id);
+    setEditEvDraft({
+      titulo: ev.titulo,
+      resumen: ev.resumen,
+      detalles: ev.detalles,
+      imagenUrl: ev.imagen_url || '',
+      activo: ev.activo,
+    });
+  }
+
+  function cerrarModalEditarEvento() {
+    setEditEvId(null);
+    setEditEvDraft(null);
+  }
+
+  async function guardarEdicionEvento(e: FormEvent) {
+    e.preventDefault();
+    if (!editEvId || !editEvDraft || !editEvDraft.titulo.trim()) return;
     setGuardando(true);
     setAviso(null);
     try {
-      await eliminarEvento(id);
-      mostrarExito('Evento eliminado.');
+      await actualizarEvento(editEvId, {
+        titulo: editEvDraft.titulo.trim(),
+        resumen: editEvDraft.resumen.trim(),
+        detalles: editEvDraft.detalles.trim(),
+        imagen_url: editEvDraft.imagenUrl.trim() || null,
+        activo: editEvDraft.activo,
+      });
+      cerrarModalEditarEvento();
+      mostrarExito('Evento actualizado.');
       await cargarDatos();
     } catch (err) {
-      mostrarError(err, 'No se pudo eliminar el evento.');
+      mostrarError(err, 'No se pudo actualizar el evento.');
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  // --- ELIMINACIÓN CON MODAL ---
+  async function confirmarEliminacion() {
+    if (!objetivoEliminar) return;
+    setGuardando(true);
+    setAviso(null);
+    try {
+      if (objetivoEliminar.tipo === 'producto') {
+        await eliminarProducto(objetivoEliminar.id);
+        mostrarExito('Producto eliminado.');
+      } else if (objetivoEliminar.tipo === 'categoria') {
+        await eliminarCategoria(objetivoEliminar.id);
+        mostrarExito('Categoría eliminada.');
+      } else if (objetivoEliminar.tipo === 'evento') {
+        await eliminarEvento(objetivoEliminar.id);
+        mostrarExito('Evento eliminado.');
+      }
+      setObjetivoEliminar(null);
+      await cargarDatos();
+    } catch (err) {
+      mostrarError(err, 'No se pudo completar la eliminación.');
     } finally {
       setGuardando(false);
     }
@@ -404,6 +504,92 @@ export function DashboardAdmin() {
 
   async function salir() {
     await cerrarSesionAdmin();
+  }
+
+  function renderEditorVariantes(
+    variantes: VarianteDraft[],
+    onChangeLista: (next: VarianteDraft[]) => void
+  ) {
+    return (
+      <div className="space-y-2.5 pt-2 border-t border-[#3B1E12]/15">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-extrabold uppercase">
+            Tamaños / Presentaciones, Precio y Estado
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              onChangeLista([...variantes, { ...VARIANTE_VACIA, etiqueta_tamano: 'Grande' }])
+            }
+            className="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#E8F3FD] border border-[#3B1E12] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Agregar tamaño</span>
+          </button>
+        </div>
+
+        {variantes.map((v, idx) => (
+          <div
+            key={idx}
+            className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-2xl bg-[#FDF8F2] border border-[#3B1E12]/25"
+          >
+            <input
+              type="text"
+              value={v.etiqueta_tamano}
+              onChange={(e) =>
+                onChangeLista(
+                  variantes.map((item, i) =>
+                    i === idx ? { ...item, etiqueta_tamano: e.target.value } : item
+                  )
+                )
+              }
+              placeholder="Tamaño (ej. Mediano)"
+              className="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-semibold"
+            />
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={v.precio}
+              onChange={(e) =>
+                onChangeLista(
+                  variantes.map((item, i) => (i === idx ? { ...item, precio: e.target.value } : item))
+                )
+              }
+              placeholder="Precio ($)"
+              className="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-semibold"
+            />
+            <select
+              value={v.estado}
+              onChange={(e) =>
+                onChangeLista(
+                  variantes.map((item, i) =>
+                    i === idx ? { ...item, estado: e.target.value as EstadoDisponibilidad } : item
+                  )
+                )
+              }
+              className="sm:col-span-3 px-2 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-bold"
+            >
+              <option value="disponible">Disponible</option>
+              <option value="agotado">Agotado</option>
+              <option value="no_disponible">No disponible</option>
+            </select>
+            <button
+              type="button"
+              onClick={() =>
+                onChangeLista(
+                  variantes.length > 1 ? variantes.filter((_, i) => i !== idx) : variantes
+                )
+              }
+              aria-label="Quitar tamaño"
+              className="sm:col-span-2 inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    );
   }
 
   const menuItems: {
@@ -658,31 +844,18 @@ export function DashboardAdmin() {
               {pestana === 'productos' && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                   <form
-                    onSubmit={guardarProducto}
+                    onSubmit={crearNuevoProducto}
                     className="xl:col-span-6 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-display font-bold text-xl">
-                        {editProdId ? 'Editar producto' : 'Nuevo producto'}
-                      </h2>
-                      {editProdId && (
-                        <button
-                          type="button"
-                          onClick={limpiarProductoForm}
-                          className="text-xs font-bold underline text-[#5C3422] cursor-pointer"
-                        >
-                          Cancelar edición
-                        </button>
-                      )}
-                    </div>
+                    <h2 className="font-display font-bold text-xl">Nuevo producto</h2>
 
                     <div>
                       <label className="block text-xs font-extrabold uppercase mb-1">Nombre</label>
                       <input
                         type="text"
                         required
-                        value={prodNombre}
-                        onChange={(e) => setProdNombre(e.target.value)}
+                        value={nuevoProdNombre}
+                        onChange={(e) => setNuevoProdNombre(e.target.value)}
                         placeholder="Ej. Pastel Tres Leches"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -694,8 +867,8 @@ export function DashboardAdmin() {
                           Categoría
                         </label>
                         <select
-                          value={prodCategoriaId}
-                          onChange={(e) => setProdCategoriaId(e.target.value)}
+                          value={nuevoProdCategoriaId}
+                          onChange={(e) => setNuevoProdCategoriaId(e.target.value)}
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                         >
                           <option value="">Sin categoría</option>
@@ -711,8 +884,8 @@ export function DashboardAdmin() {
                         <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
                           <input
                             type="checkbox"
-                            checked={prodActivo}
-                            onChange={(e) => setProdActivo(e.target.checked)}
+                            checked={nuevoProdActivo}
+                            onChange={(e) => setNuevoProdActivo(e.target.checked)}
                             className="w-4 h-4 accent-[#3B1E12]"
                           />
                           <span>Visible en catálogo público</span>
@@ -727,8 +900,8 @@ export function DashboardAdmin() {
                       <textarea
                         rows={3}
                         required
-                        value={prodDescripcion}
-                        onChange={(e) => setProdDescripcion(e.target.value)}
+                        value={nuevoProdDescripcion}
+                        onChange={(e) => setNuevoProdDescripcion(e.target.value)}
                         placeholder="Describe el sabor, relleno o presentación..."
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -741,8 +914,8 @@ export function DashboardAdmin() {
                       <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="url"
-                          value={prodImagenUrl}
-                          onChange={(e) => setProdImagenUrl(e.target.value)}
+                          value={nuevoProdImagenUrl}
+                          onChange={(e) => setNuevoProdImagenUrl(e.target.value)}
                           placeholder="https://... o sube una foto"
                           className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-xs"
                         />
@@ -754,71 +927,18 @@ export function DashboardAdmin() {
                             accept="image/*"
                             className="hidden"
                             onChange={(e) =>
-                              manejarSubidaArchivo(e.target.files?.[0], 'productos', setProdImagenUrl)
+                              manejarSubidaArchivo(
+                                e.target.files?.[0],
+                                'productos',
+                                setNuevoProdImagenUrl
+                              )
                             }
                           />
                         </label>
                       </div>
                     </div>
 
-                    <div className="space-y-2.5 pt-2 border-t border-[#3B1E12]/15">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-extrabold uppercase">
-                          Tamaños / Presentaciones, Precio y Estado
-                        </span>
-                        <button
-                          type="button"
-                          onClick={agregarFilaVariante}
-                          className="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#E8F3FD] border border-[#3B1E12] cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Agregar tamaño</span>
-                        </button>
-                      </div>
-
-                      {prodVariantes.map((v, idx) => (
-                        <div
-                          key={idx}
-                          className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-2xl bg-[#FDF8F2] border border-[#3B1E12]/25"
-                        >
-                          <input
-                            type="text"
-                            value={v.etiqueta_tamano}
-                            onChange={(e) =>
-                              actualizarFilaVariante(idx, 'etiqueta_tamano', e.target.value)
-                            }
-                            placeholder="Tamaño (ej. Mediano)"
-                            className="sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-semibold"
-                          />
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={v.precio}
-                            onChange={(e) => actualizarFilaVariante(idx, 'precio', e.target.value)}
-                            placeholder="Precio ($)"
-                            className="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-semibold"
-                          />
-                          <select
-                            value={v.estado}
-                            onChange={(e) => actualizarFilaVariante(idx, 'estado', e.target.value)}
-                            className="sm:col-span-3 px-2 py-1.5 rounded-lg bg-white border border-[#3B1E12] text-xs font-bold"
-                          >
-                            <option value="disponible">Disponible</option>
-                            <option value="agotado">Agotado</option>
-                            <option value="no_disponible">No disponible</option>
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => quitarFilaVariante(idx)}
-                            aria-label="Quitar tamaño"
-                            className="sm:col-span-2 inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    {renderEditorVariantes(nuevoProdVariantes, setNuevoProdVariantes)}
 
                     <button
                       type="submit"
@@ -826,13 +946,7 @@ export function DashboardAdmin() {
                       className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-sm py-3 px-5 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
-                      <span>
-                        {guardando
-                          ? 'Guardando...'
-                          : editProdId
-                          ? 'Guardar cambios del producto'
-                          : 'Publicar producto'}
-                      </span>
+                      <span>{guardando ? 'Guardando...' : 'Publicar producto'}</span>
                     </button>
                   </form>
 
@@ -888,7 +1002,7 @@ export function DashboardAdmin() {
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
-                              onClick={() => prepararEditarProducto(prod)}
+                              onClick={() => abrirModalEditarProducto(prod)}
                               aria-label="Editar producto"
                               className="p-2 rounded-xl bg-[#E8F3FD] hover:bg-[#d2e8fc] border border-[#3B1E12] cursor-pointer"
                             >
@@ -896,7 +1010,13 @@ export function DashboardAdmin() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => borrarProducto(prod.id)}
+                              onClick={() =>
+                                setObjetivoEliminar({
+                                  tipo: 'producto',
+                                  id: prod.id,
+                                  nombre: prod.nombre,
+                                })
+                              }
                               aria-label="Eliminar producto"
                               className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
                             >
@@ -914,23 +1034,10 @@ export function DashboardAdmin() {
               {pestana === 'categorias' && (
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                   <form
-                    onSubmit={guardarCategoria}
+                    onSubmit={crearNuevaCategoria}
                     className="md:col-span-5 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-display font-bold text-xl">
-                        {editCatId ? 'Editar categoría' : 'Nueva categoría'}
-                      </h2>
-                      {editCatId && (
-                        <button
-                          type="button"
-                          onClick={limpiarCategoriaForm}
-                          className="text-xs font-bold underline cursor-pointer"
-                        >
-                          Cancelar
-                        </button>
-                      )}
-                    </div>
+                    <h2 className="font-display font-bold text-xl">Nueva categoría</h2>
                     <div>
                       <label className="block text-xs font-extrabold uppercase mb-1">
                         Nombre de categoría
@@ -938,8 +1045,8 @@ export function DashboardAdmin() {
                       <input
                         type="text"
                         required
-                        value={catNombre}
-                        onChange={(e) => setCatNombre(e.target.value)}
+                        value={nuevaCatNombre}
+                        onChange={(e) => setNuevaCatNombre(e.target.value)}
                         placeholder="Ej. Pasteles, Flanes, Galletas"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -950,7 +1057,7 @@ export function DashboardAdmin() {
                       className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm py-3 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
-                      <span>{editCatId ? 'Actualizar categoría' : 'Guardar categoría'}</span>
+                      <span>{guardando ? 'Guardando...' : 'Guardar categoría'}</span>
                     </button>
                   </form>
 
@@ -972,15 +1079,23 @@ export function DashboardAdmin() {
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => prepararEditarCategoria(cat)}
-                              className="p-2 rounded-xl bg-[#E8F3FD] border border-[#3B1E12] cursor-pointer"
+                              onClick={() => abrirModalEditarCategoria(cat)}
+                              aria-label="Editar categoría"
+                              className="p-2 rounded-xl bg-[#E8F3FD] hover:bg-[#d2e8fc] border border-[#3B1E12] cursor-pointer"
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => borrarCategoria(cat.id)}
-                              className="p-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-700 cursor-pointer"
+                              onClick={() =>
+                                setObjetivoEliminar({
+                                  tipo: 'categoria',
+                                  id: cat.id,
+                                  nombre: cat.nombre,
+                                })
+                              }
+                              aria-label="Eliminar categoría"
+                              className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -996,31 +1111,18 @@ export function DashboardAdmin() {
               {pestana === 'eventos' && (
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
                   <form
-                    onSubmit={guardarEvento}
+                    onSubmit={crearNuevoEvento}
                     className="xl:col-span-6 card-artesanal rounded-3xl p-5 sm:p-6 space-y-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <h2 className="font-display font-bold text-xl">
-                        {editEvId ? 'Editar evento' : 'Nuevo evento'}
-                      </h2>
-                      {editEvId && (
-                        <button
-                          type="button"
-                          onClick={limpiarEventoForm}
-                          className="text-xs font-bold underline cursor-pointer"
-                        >
-                          Cancelar
-                        </button>
-                      )}
-                    </div>
+                    <h2 className="font-display font-bold text-xl">Nuevo evento</h2>
 
                     <div>
                       <label className="block text-xs font-extrabold uppercase mb-1">Título</label>
                       <input
                         type="text"
                         required
-                        value={evTitulo}
-                        onChange={(e) => setEvTitulo(e.target.value)}
+                        value={nuevoEvTitulo}
+                        onChange={(e) => setNuevoEvTitulo(e.target.value)}
                         placeholder="Ej. Bodas, Cumpleaños, Bautizos"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -1033,8 +1135,8 @@ export function DashboardAdmin() {
                       <input
                         type="text"
                         required
-                        value={evResumen}
-                        onChange={(e) => setEvResumen(e.target.value)}
+                        value={nuevoEvResumen}
+                        onChange={(e) => setNuevoEvResumen(e.target.value)}
                         placeholder="Ej. Mesas dulces, pasteles por porciones y opciones temáticas."
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -1047,8 +1149,8 @@ export function DashboardAdmin() {
                       <textarea
                         rows={4}
                         required
-                        value={evDetalles}
-                        onChange={(e) => setEvDetalles(e.target.value)}
+                        value={nuevoEvDetalles}
+                        onChange={(e) => setNuevoEvDetalles(e.target.value)}
                         placeholder="Incluye recomendaciones de anticipación, tamaños, sabores o detalles..."
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
@@ -1059,8 +1161,8 @@ export function DashboardAdmin() {
                       <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="url"
-                          value={evImagenUrl}
-                          onChange={(e) => setEvImagenUrl(e.target.value)}
+                          value={nuevoEvImagenUrl}
+                          onChange={(e) => setNuevoEvImagenUrl(e.target.value)}
                           placeholder="https://... o sube una imagen"
                           className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-xs"
                         />
@@ -1072,7 +1174,11 @@ export function DashboardAdmin() {
                             accept="image/*"
                             className="hidden"
                             onChange={(e) =>
-                              manejarSubidaArchivo(e.target.files?.[0], 'eventos', setEvImagenUrl)
+                              manejarSubidaArchivo(
+                                e.target.files?.[0],
+                                'eventos',
+                                setNuevoEvImagenUrl
+                              )
                             }
                           />
                         </label>
@@ -1082,8 +1188,8 @@ export function DashboardAdmin() {
                     <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={evActivo}
-                        onChange={(e) => setEvActivo(e.target.checked)}
+                        checked={nuevoEvActivo}
+                        onChange={(e) => setNuevoEvActivo(e.target.checked)}
                         className="w-4 h-4 accent-[#3B1E12]"
                       />
                       <span>Mostrar en sección de eventos</span>
@@ -1095,7 +1201,7 @@ export function DashboardAdmin() {
                       className="w-full inline-flex items-center justify-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] text-[#3B1E12] font-extrabold text-sm py-3 px-4 rounded-2xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
                     >
                       <Save className="w-4 h-4" />
-                      <span>{editEvId ? 'Actualizar evento' : 'Guardar evento'}</span>
+                      <span>{guardando ? 'Guardando...' : 'Guardar evento'}</span>
                     </button>
                   </form>
 
@@ -1113,15 +1219,23 @@ export function DashboardAdmin() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
-                            onClick={() => prepararEditarEvento(ev)}
-                            className="p-2 rounded-xl bg-[#E8F3FD] border border-[#3B1E12] cursor-pointer"
+                            onClick={() => abrirModalEditarEvento(ev)}
+                            aria-label="Editar evento"
+                            className="p-2 rounded-xl bg-[#E8F3FD] hover:bg-[#d2e8fc] border border-[#3B1E12] cursor-pointer"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
-                            onClick={() => borrarEvento(ev.id)}
-                            className="p-2 rounded-xl bg-rose-100 text-rose-900 border border-rose-700 cursor-pointer"
+                            onClick={() =>
+                              setObjetivoEliminar({
+                                tipo: 'evento',
+                                id: ev.id,
+                                nombre: ev.titulo,
+                              })
+                            }
+                            aria-label="Eliminar evento"
+                            className="p-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-700 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1258,6 +1372,382 @@ export function DashboardAdmin() {
           )}
         </main>
       </div>
+
+      {/* MODAL EDITAR PRODUCTO */}
+      {editProdDraft && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
+          onClick={() => !guardando && cerrarModalEditarProducto()}
+        >
+          <div
+            className="w-full max-w-2xl rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">
+                Editar producto
+              </h2>
+              <button
+                type="button"
+                onClick={cerrarModalEditarProducto}
+                aria-label="Cerrar modal de edición de producto"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={guardarEdicionProducto} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">Nombre</label>
+                <input
+                  type="text"
+                  required
+                  value={editProdDraft.nombre}
+                  onChange={(e) =>
+                    setEditProdDraft({ ...editProdDraft, nombre: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-extrabold uppercase mb-1">Categoría</label>
+                  <select
+                    value={editProdDraft.categoriaId}
+                    onChange={(e) =>
+                      setEditProdDraft({ ...editProdDraft, categoriaId: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                  >
+                    <option value="">Sin categoría</option>
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editProdDraft.activo}
+                      onChange={(e) =>
+                        setEditProdDraft({ ...editProdDraft, activo: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#3B1E12]"
+                    />
+                    <span>Visible en catálogo público</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">Descripción</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editProdDraft.descripcion}
+                  onChange={(e) =>
+                    setEditProdDraft({ ...editProdDraft, descripcion: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-extrabold uppercase">
+                  Fotografía del producto
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="url"
+                    value={editProdDraft.imagenUrl}
+                    onChange={(e) =>
+                      setEditProdDraft({ ...editProdDraft, imagenUrl: e.target.value })
+                    }
+                    placeholder="https://... o sube una foto"
+                    className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs"
+                  />
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Subir foto</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        manejarSubidaArchivo(e.target.files?.[0], 'productos', (url) =>
+                          setEditProdDraft((prev) => (prev ? { ...prev, imagenUrl: url } : prev))
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {renderEditorVariantes(editProdDraft.variantes, (nextVariantes) =>
+                setEditProdDraft({ ...editProdDraft, variantes: nextVariantes })
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#3B1E12]/15">
+                <button
+                  type="button"
+                  onClick={cerrarModalEditarProducto}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Guardar cambios'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL EDITAR CATEGORÍA */}
+      {editCat && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+          onClick={() => !guardando && setEditCat(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">
+                Editar categoría
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditCat(null)}
+                aria-label="Cerrar modal de edición de categoría"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={guardarEdicionCategoria} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Nombre de categoría
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editCat.nombre}
+                  onChange={(e) => setEditCat({ ...editCat, nombre: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditCat(null)}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Actualizar categoría'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL EDITAR EVENTO */}
+      {editEvDraft && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto"
+          onClick={() => !guardando && cerrarModalEditarEvento()}
+        >
+          <div
+            className="w-full max-w-xl rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 my-auto max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-[#3B1E12]/15">
+              <h2 className="font-display font-extrabold text-xl text-[#3B1E12]">Editar evento</h2>
+              <button
+                type="button"
+                onClick={cerrarModalEditarEvento}
+                aria-label="Cerrar modal de edición de evento"
+                className="p-2 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] border border-[#3B1E12] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={guardarEdicionEvento} className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">Título</label>
+                <input
+                  type="text"
+                  required
+                  value={editEvDraft.titulo}
+                  onChange={(e) => setEditEvDraft({ ...editEvDraft, titulo: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Resumen corto (se ve sobre la tarjeta)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editEvDraft.resumen}
+                  onChange={(e) => setEditEvDraft({ ...editEvDraft, resumen: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold uppercase mb-1">
+                  Detalles completos (se muestran al abrir el modal)
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={editEvDraft.detalles}
+                  onChange={(e) => setEditEvDraft({ ...editEvDraft, detalles: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-extrabold uppercase">Imagen</label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="url"
+                    value={editEvDraft.imagenUrl}
+                    onChange={(e) =>
+                      setEditEvDraft({ ...editEvDraft, imagenUrl: e.target.value })
+                    }
+                    placeholder="https://... o sube una imagen"
+                    className="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-white border-2 border-[#3B1E12] text-xs"
+                  />
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E8F3FD] border-2 border-[#3B1E12] text-xs font-extrabold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Subir foto</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) =>
+                        manejarSubidaArchivo(e.target.files?.[0], 'eventos', (url) =>
+                          setEditEvDraft((prev) => (prev ? { ...prev, imagenUrl: url } : prev))
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editEvDraft.activo}
+                  onChange={(e) => setEditEvDraft({ ...editEvDraft, activo: e.target.checked })}
+                  className="w-4 h-4 accent-[#3B1E12]"
+                />
+                <span>Mostrar en sección de eventos</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#3B1E12]/15">
+                <button
+                  type="button"
+                  onClick={cerrarModalEditarEvento}
+                  className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="inline-flex items-center gap-2 bg-[#68A8E8] hover:bg-[#5799dc] disabled:opacity-60 text-[#3B1E12] font-extrabold text-xs sm:text-sm py-2.5 px-5 rounded-xl border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{guardando ? 'Guardando...' : 'Actualizar evento'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL CONFIRMAR ELIMINACIÓN */}
+      {objetivoEliminar && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+          onClick={() => !guardando && setObjetivoEliminar(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-[#FDF8F2] border-2 border-[#3B1E12] shadow-[8px_8px_0px_#3B1E12] p-5 sm:p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-rose-100 border-2 border-rose-700 text-rose-900 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-display font-extrabold text-lg text-[#3B1E12]">
+                  {objetivoEliminar.tipo === 'producto' && '¿Eliminar producto?'}
+                  {objetivoEliminar.tipo === 'categoria' && '¿Eliminar categoría?'}
+                  {objetivoEliminar.tipo === 'evento' && '¿Eliminar evento?'}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#5C3422] mt-1 leading-relaxed">
+                  Se eliminará{' '}
+                  <span className="font-extrabold text-[#3B1E12]">
+                    &ldquo;{objetivoEliminar.nombre}&rdquo;
+                  </span>
+                  . Esta acción no se puede deshacer.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={() => setObjetivoEliminar(null)}
+                className="px-4 py-2.5 rounded-xl bg-[#F5EAE0] hover:bg-[#e8d7c7] text-xs font-extrabold border-2 border-[#3B1E12] cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={confirmarEliminacion}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] shadow-[3px_3px_0px_#3B1E12] cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>{guardando ? 'Eliminando...' : 'Sí, eliminar'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

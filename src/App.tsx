@@ -5,6 +5,8 @@ import { EventosPage } from './pages/EventosPage';
 import { UbicacionPage } from './pages/UbicacionPage';
 import { AdminPage } from './pages/AdminPage';
 
+export const RUTA_ADMIN_DISCRETA = '/gestion-pasteleria';
+
 export function App() {
   return (
     <BrowserRouter>
@@ -15,7 +17,7 @@ export function App() {
           <Route path="/ubicacion" element={<UbicacionPage />} />
         </Route>
 
-        <Route path="/admin" element={<AdminPage />} />
+        <Route path={RUTA_ADMIN_DISCRETA} element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
