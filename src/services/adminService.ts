@@ -65,6 +65,54 @@ function lanzarErrorSupabase(
   throw new Error(detalle || 'Error desconocido en Supabase.');
 }
 
+function extraerDestinoStorage(
+  urlPublica: string | null | undefined
+): { bucket: string; path: string } | null {
+  if (!urlPublica) return null;
+
+  try {
+    const url = new URL(urlPublica);
+    const marcador = '/storage/v1/object/public/';
+    const indice = url.pathname.indexOf(marcador);
+    if (indice === -1) return null;
+
+    const resto = decodeURIComponent(url.pathname.slice(indice + marcador.length));
+    const primerSlash = resto.indexOf('/');
+    if (primerSlash === -1) return null;
+
+    const bucket = resto.slice(0, primerSlash);
+    const path = resto.slice(primerSlash + 1);
+    if (!bucket || !path) return null;
+
+    return { bucket, path };
+  } catch {
+    return null;
+  }
+}
+
+async function eliminarArchivoStoragePorUrl(urlPublica: string | null | undefined): Promise<void> {
+  const destino = extraerDestinoStorage(urlPublica);
+  if (!destino) return;
+
+  const { error } = await supabase.storage.from(destino.bucket).remove([destino.path]);
+  if (error) {
+    console.warn(`No se pudo eliminar la imagen anterior (${destino.path}):`, error.message);
+  }
+}
+
+async function obtenerImagenActual(
+  tabla: 'productos' | 'eventos' | 'arreglos',
+  id: string
+): Promise<string | null> {
+  const { data } = await supabase
+    .from(tabla)
+    .select('imagen_url')
+    .eq('id', id)
+    .maybeSingle();
+
+  return (data as { imagen_url: string | null } | null)?.imagen_url ?? null;
+}
+
 export async function obtenerSesionAdmin(): Promise<Session | null> {
   const { data, error } = await supabase.auth.getSession();
   if (error) lanzarErrorSupabase(error);
@@ -152,6 +200,9 @@ export async function actualizarProductoConVariantes(
   producto: Partial<NuevoProductoInput>,
   variantes: NuevaVarianteInput[]
 ): Promise<void> {
+  const imagenAnterior =
+    producto.imagen_url !== undefined ? await obtenerImagenActual('productos', id) : null;
+
   const { error: prodError } = await supabase
     .from('productos')
     .update(producto)
@@ -178,11 +229,23 @@ export async function actualizarProductoConVariantes(
       .insert(filasVariantes);
     if (insError) lanzarErrorSupabase(insError);
   }
+
+  if (
+    producto.imagen_url !== undefined &&
+    imagenAnterior &&
+    imagenAnterior !== producto.imagen_url
+  ) {
+    await eliminarArchivoStoragePorUrl(imagenAnterior);
+  }
 }
 
 export async function eliminarProducto(id: string): Promise<void> {
+  const imagenAnterior = await obtenerImagenActual('productos', id);
+
   const { error } = await supabase.from('productos').delete().eq('id', id);
   if (error) lanzarErrorSupabase(error);
+
+  await eliminarArchivoStoragePorUrl(imagenAnterior);
 }
 
 // --- EVENTOS ---
@@ -200,6 +263,9 @@ export async function actualizarEvento(
   id: string,
   payload: Partial<NuevoEventoInput>
 ): Promise<Evento> {
+  const imagenAnterior =
+    payload.imagen_url !== undefined ? await obtenerImagenActual('eventos', id) : null;
+
   const { data, error } = await supabase
     .from('eventos')
     .update(payload)
@@ -207,12 +273,25 @@ export async function actualizarEvento(
     .select('*')
     .single();
   if (error) lanzarErrorSupabase(error);
+
+  if (
+    payload.imagen_url !== undefined &&
+    imagenAnterior &&
+    imagenAnterior !== payload.imagen_url
+  ) {
+    await eliminarArchivoStoragePorUrl(imagenAnterior);
+  }
+
   return data as Evento;
 }
 
 export async function eliminarEvento(id: string): Promise<void> {
+  const imagenAnterior = await obtenerImagenActual('eventos', id);
+
   const { error } = await supabase.from('eventos').delete().eq('id', id);
   if (error) lanzarErrorSupabase(error);
+
+  await eliminarArchivoStoragePorUrl(imagenAnterior);
 }
 
 // --- DETALLES Y ARREGLOS ---
@@ -230,6 +309,9 @@ export async function actualizarArreglo(
   id: string,
   payload: Partial<NuevoArregloInput>
 ): Promise<Arreglo> {
+  const imagenAnterior =
+    payload.imagen_url !== undefined ? await obtenerImagenActual('arreglos', id) : null;
+
   const { data, error } = await supabase
     .from('arreglos')
     .update(payload)
@@ -237,12 +319,25 @@ export async function actualizarArreglo(
     .select('*')
     .single();
   if (error) lanzarErrorSupabase(error);
+
+  if (
+    payload.imagen_url !== undefined &&
+    imagenAnterior &&
+    imagenAnterior !== payload.imagen_url
+  ) {
+    await eliminarArchivoStoragePorUrl(imagenAnterior);
+  }
+
   return data as Arreglo;
 }
 
 export async function eliminarArreglo(id: string): Promise<void> {
+  const imagenAnterior = await obtenerImagenActual('arreglos', id);
+
   const { error } = await supabase.from('arreglos').delete().eq('id', id);
   if (error) lanzarErrorSupabase(error);
+
+  await eliminarArchivoStoragePorUrl(imagenAnterior);
 }
 
 // --- CONFIGURACIÓN DEL NEGOCIO ---
