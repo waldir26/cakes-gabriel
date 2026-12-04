@@ -84,7 +84,7 @@ export function CatalogoSection({
             <p className="text-[#5C3422] text-xs sm:text-base mt-1.5 max-w-2xl leading-relaxed">
               Pasteles, flanes, galletas y más.{' '}
               <strong className="text-[#3B1E12] font-bold">
-                Toca cualquier producto para elegir el tamaño que desees
+                Toca cualquier producto para ver detalles
               </strong>{' '}
               y pedir directamente por WhatsApp.
             </p>
@@ -101,7 +101,7 @@ export function CatalogoSection({
             role="tab"
             aria-selected={categoriaActiva === 'todos'}
             onClick={() => setCategoriaActiva('todos')}
-            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
+            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
               categoriaActiva === 'todos'
                 ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                 : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -119,7 +119,7 @@ export function CatalogoSection({
                 role="tab"
                 aria-selected={activa}
                 onClick={() => setCategoriaActiva(cat.id)}
-                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
+                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 border-[#3B1E12] transition-[transform,background-color] duration-150 ease-out active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0] ${
                   activa
                     ? 'bg-[#68A8E8] text-[#3B1E12] shadow-[3px_3px_0px_#3B1E12]'
                     : 'bg-white text-[#3B1E12] hover:bg-[#FDF8F2]'
@@ -153,6 +153,8 @@ export function CatalogoSection({
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
             {productosFiltrados.map((producto) => {
               const variantes = producto.producto_variantes || [];
+              const tieneMultiplesOpciones = variantes.length > 1;
+              const textoAccion = tieneMultiplesOpciones ? 'Elegir tamaño' : 'Seleccionar';
               const precios = variantes.map((v) => v.precio);
               const precioMenor = precios.length > 0 ? Math.min(...precios) : null;
               const estado = resumenEstadoProducto(producto);
@@ -164,16 +166,20 @@ export function CatalogoSection({
                   type="button"
                   onClick={() => onSeleccionarProducto(producto)}
                   aria-label={`${producto.nombre} — ${estado.texto}, ${
-                    precioMenor !== null ? `desde ${formatearPrecio(precioMenor)}` : 'consultar precio'
+                    precioMenor !== null
+                      ? tieneMultiplesOpciones
+                        ? `desde ${formatearPrecio(precioMenor)}`
+                        : `precio ${formatearPrecio(precioMenor)}`
+                      : 'consultar precio'
                   }`}
-                  className="card-artesanal rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-left cursor-pointer group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
+                  className="card-artesanal rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col text-left cursor-pointer group min-w-0 active:scale-[0.99] transition-transform duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#68A8E8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EAE0]"
                 >
                   <div className="w-full relative aspect-square sm:aspect-[4/3] bg-[#FDF8F2] border-b-2 border-[#3B1E12] overflow-hidden">
                     {producto.imagen_url ? (
                       <img
                         src={producto.imagen_url}
                         alt={producto.nombre}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                         loading="lazy"
                       />
                     ) : (
@@ -199,7 +205,7 @@ export function CatalogoSection({
 
                   <div className="w-full p-3 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-4">
                     <div className="min-w-0">
-                      <h3 className="font-display font-bold text-sm sm:text-xl text-[#3B1E12] group-hover:text-[#2b6cb0] transition-colors leading-snug line-clamp-1 sm:line-clamp-2">
+                      <h3 className="font-display font-bold text-[13px] sm:text-xl text-[#3B1E12] group-hover:text-[#2b6cb0] transition-colors leading-tight sm:leading-snug line-clamp-2 break-words">
                         {producto.nombre}
                       </h3>
                       <p className="text-[11px] sm:text-sm text-[#5C3422] mt-1 line-clamp-2 leading-snug sm:leading-relaxed">
@@ -210,7 +216,7 @@ export function CatalogoSection({
                     <div className="pt-2.5 sm:pt-3 border-t border-[#3B1E12]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="min-w-0">
                         <span className="block text-[10px] sm:text-[11px] font-semibold text-[#5C3422] truncate">
-                          {variantes.length > 1
+                          {tieneMultiplesOpciones
                             ? `${variantes.length} tamaños · Desde`
                             : 'Precio'}
                         </span>
@@ -220,7 +226,7 @@ export function CatalogoSection({
                       </div>
 
                       <span className="w-full sm:w-auto justify-center inline-flex items-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#E8F3FD] text-[#3B1E12] text-[11px] sm:text-xs font-extrabold border-2 border-[#3B1E12] shrink-0">
-                        Elegir tamaño
+                        {textoAccion}
                       </span>
                     </div>
                   </div>
