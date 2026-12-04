@@ -84,6 +84,10 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
     "¡Hola Cake's Gabriel! Me gustaría consultar disponibilidad y opciones para un evento."
   );
 
+  const descripcionEvento = eventoActivo
+    ? eventoActivo.resumen?.trim() || eventoActivo.detalles?.trim() || ''
+    : '';
+
   const modalPortal = eventoActivo
     ? createPortal(
         <div
@@ -130,13 +134,11 @@ export function EventosSection({ eventos, whatsappNumero, cargando }: EventosSec
                 >
                   {eventoActivo.titulo}
                 </h3>
-                <p className="text-sm font-semibold text-[#5C3422] mt-1 leading-relaxed">
-                  {eventoActivo.resumen}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border-2 border-[#3B1E12]/20 text-sm text-[#3B1E12] whitespace-pre-line leading-relaxed">
-                {eventoActivo.detalles}
+                {descripcionEvento && (
+                  <p className="text-sm text-[#5C3422] mt-1.5 leading-relaxed whitespace-pre-line">
+                    {descripcionEvento}
+                  </p>
+                )}
               </div>
             </div>
 

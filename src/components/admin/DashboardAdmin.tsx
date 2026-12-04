@@ -61,7 +61,6 @@ interface ProductoFormDraft {
 interface EventoFormDraft {
   titulo: string;
   resumen: string;
-  detalles: string;
   imagenUrl: string;
   activo: boolean;
 }
@@ -131,7 +130,6 @@ export function DashboardAdmin() {
   // --- CREAR EVENTO ---
   const [nuevoEvTitulo, setNuevoEvTitulo] = useState('');
   const [nuevoEvResumen, setNuevoEvResumen] = useState('');
-  const [nuevoEvDetalles, setNuevoEvDetalles] = useState('');
   const [nuevoEvImagenUrl, setNuevoEvImagenUrl] = useState('');
   const [nuevoEvActivo, setNuevoEvActivo] = useState(true);
 
@@ -383,7 +381,6 @@ export function DashboardAdmin() {
   function limpiarFormularioNuevoEvento() {
     setNuevoEvTitulo('');
     setNuevoEvResumen('');
-    setNuevoEvDetalles('');
     setNuevoEvImagenUrl('');
     setNuevoEvActivo(true);
   }
@@ -397,7 +394,7 @@ export function DashboardAdmin() {
       await crearEvento({
         titulo: nuevoEvTitulo.trim(),
         resumen: nuevoEvResumen.trim(),
-        detalles: nuevoEvDetalles.trim(),
+        detalles: '',
         imagen_url: nuevoEvImagenUrl.trim() || null,
         activo: nuevoEvActivo,
       });
@@ -416,8 +413,7 @@ export function DashboardAdmin() {
     setEditEvId(ev.id);
     setEditEvDraft({
       titulo: ev.titulo,
-      resumen: ev.resumen,
-      detalles: ev.detalles,
+      resumen: ev.resumen || ev.detalles || '',
       imagenUrl: ev.imagen_url || '',
       activo: ev.activo,
     });
@@ -437,7 +433,7 @@ export function DashboardAdmin() {
       await actualizarEvento(editEvId, {
         titulo: editEvDraft.titulo.trim(),
         resumen: editEvDraft.resumen.trim(),
-        detalles: editEvDraft.detalles.trim(),
+        detalles: '',
         imagen_url: editEvDraft.imagenUrl.trim() || null,
         activo: editEvDraft.activo,
       });
@@ -616,7 +612,7 @@ export function DashboardAdmin() {
     {
       id: 'eventos',
       label: 'Eventos',
-      subtitulo: 'Bodas, cumpleaños, bautizos y detalles',
+      subtitulo: 'Bodas, cumpleaños, bautizos y más',
       count: eventos.length,
       Icono: CalendarHeart,
     },
@@ -1141,28 +1137,14 @@ export function DashboardAdmin() {
 
                     <div>
                       <label className="block text-xs font-extrabold uppercase mb-1">
-                        Resumen corto (se ve sobre la tarjeta)
+                        Resumen / Descripción del evento
                       </label>
-                      <input
-                        type="text"
+                      <textarea
+                        rows={3}
                         required
                         value={nuevoEvResumen}
                         onChange={(e) => setNuevoEvResumen(e.target.value)}
-                        placeholder="Ej. Mesas dulces, pasteles por porciones y opciones temáticas."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-extrabold uppercase mb-1">
-                        Detalles completos (se muestran al abrir el modal)
-                      </label>
-                      <textarea
-                        rows={4}
-                        required
-                        value={nuevoEvDetalles}
-                        onChange={(e) => setNuevoEvDetalles(e.target.value)}
-                        placeholder="Incluye recomendaciones de anticipación, tamaños, sabores o detalles..."
+                        placeholder="Ej. Pasteles temáticos, golosinas, mesas dulces y detalles personalizados."
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FDF8F2] border-2 border-[#3B1E12] text-sm"
                       />
                     </div>
@@ -1244,7 +1226,9 @@ export function DashboardAdmin() {
                           )}
                           <div className="min-w-0">
                             <h3 className="font-display font-bold text-base">{ev.titulo}</h3>
-                            <p className="text-xs text-[#5C3422] mt-0.5">{ev.resumen}</p>
+                            <p className="text-xs text-[#5C3422] mt-0.5">
+                              {ev.resumen || ev.detalles}
+                            </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -1653,26 +1637,13 @@ export function DashboardAdmin() {
 
               <div>
                 <label className="block text-xs font-extrabold uppercase mb-1">
-                  Resumen corto (se ve sobre la tarjeta)
+                  Resumen / Descripción del evento
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  rows={3}
                   required
                   value={editEvDraft.resumen}
                   onChange={(e) => setEditEvDraft({ ...editEvDraft, resumen: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-extrabold uppercase mb-1">
-                  Detalles completos (se muestran al abrir el modal)
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={editEvDraft.detalles}
-                  onChange={(e) => setEditEvDraft({ ...editEvDraft, detalles: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#3B1E12] text-sm"
                 />
               </div>
