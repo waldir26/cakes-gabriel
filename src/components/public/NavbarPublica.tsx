@@ -1,5 +1,5 @@
 import { CakeSlice, CalendarHeart, MapPin } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
 import { IconoWhatsApp } from './IconosSociales';
 
@@ -8,6 +8,17 @@ interface NavbarPublicaProps {
 }
 
 export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
+  const { pathname, hash } = useLocation();
+  const enOtraVista = pathname === '/eventos' || pathname === '/ubicacion';
+  const catalogoActivo = pathname === '/' && hash === '#catalogo';
+  const inicioActivo = pathname === '/' && hash !== '#catalogo';
+
+  const destinoCatalogo = enOtraVista
+    ? { pathname: '/', hash: '#catalogo' }
+    : pathname === '/'
+      ? { pathname: '/', hash: '#catalogo' }
+      : '/';
+
   const urlWhatsappGeneral = crearUrlWhatsApp(
     whatsappNumero,
     "¡Hola Cake's Gabriel! Me gustaría hacer una consulta sobre sus productos."
@@ -43,16 +54,26 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
             <NavLink
               to="/"
               end
-              className={({ isActive }) =>
+              className={() =>
                 `py-1 border-b-2 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
-                  isActive
+                  inicioActivo
                     ? 'text-[#1D5FA7] font-extrabold border-[#68A8E8]'
                     : 'border-transparent hover:text-[#1D5FA7]'
                 }`
               }
             >
-              Catálogo
+              Inicio
             </NavLink>
+            <Link
+              to={destinoCatalogo}
+              className={`py-1 border-b-2 transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+                catalogoActivo
+                  ? 'text-[#1D5FA7] font-extrabold border-[#68A8E8]'
+                  : 'border-transparent hover:text-[#1D5FA7]'
+              }`}
+            >
+              Catálogo
+            </Link>
             <NavLink
               to="/eventos"
               className={({ isActive }) =>
@@ -96,18 +117,15 @@ export function NavbarPublica({ whatsappNumero }: NavbarPublicaProps) {
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FDF8F2]/95 backdrop-blur-md border-t-2 border-[#3B1E12] px-2 py-1.5 shadow-[0_-4px_16px_rgba(59,30,18,0.08)]"
       >
         <div className="grid grid-cols-3 items-center text-center">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
-                isActive ? 'text-[#1D5FA7] font-extrabold bg-[#E8F3FD]/80' : 'text-[#3B1E12]'
-              }`
-            }
+          <Link
+            to={destinoCatalogo}
+            className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12] ${
+              pathname === '/' ? 'text-[#1D5FA7] font-extrabold bg-[#E8F3FD]/80' : 'text-[#3B1E12]'
+            }`}
           >
             <CakeSlice className="w-5 h-5" />
             <span className="text-[10px] font-bold mt-0.5">Catálogo</span>
-          </NavLink>
+          </Link>
           <NavLink
             to="/eventos"
             className={({ isActive }) =>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { obtenerCatalogoPublico, type DatosPublicosCatalogo } from '../services/catalogoService';
 import { NavbarPublica } from '../components/public/NavbarPublica';
 import { FooterPublico } from '../components/public/FooterPublico';
@@ -30,6 +30,7 @@ const ESTADO_INICIAL: DatosPublicosCatalogo = {
 };
 
 export function LayoutPublico() {
+  const { pathname, hash } = useLocation();
   const [datos, setDatos] = useState<DatosPublicosCatalogo>(ESTADO_INICIAL);
   const [cargando, setCargando] = useState<boolean>(true);
   const [errorCarga, setErrorCarga] = useState<boolean>(false);
@@ -66,6 +67,38 @@ export function LayoutPublico() {
       montado = false;
     };
   }, [cargarDatos]);
+
+  useEffect(() => {
+    if (hash) {
+      const id = hash.replace('#', '');
+      let intentos = 0;
+      let timerId: number | undefined;
+
+      const intentarScroll = () => {
+        const objetivo = document.getElementById(id);
+        if (objetivo) {
+          objetivo.scrollIntoView({
+            behavior: intentos === 0 ? 'smooth' : 'auto',
+            block: 'start',
+          });
+          return;
+        }
+        intentos += 1;
+        if (intentos < 12) {
+          timerId = window.setTimeout(intentarScroll, 60);
+        }
+      };
+
+      timerId = window.setTimeout(intentarScroll, 20);
+      return () => {
+        if (timerId !== undefined) {
+          window.clearTimeout(timerId);
+        }
+      };
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash, cargando]);
 
   const numeroWhatsapp = datos.configuracion.whatsapp_numero || '50372836123';
 
