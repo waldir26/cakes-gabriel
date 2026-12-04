@@ -211,7 +211,7 @@ export function DashboardAdmin() {
     try {
       const url = await subirImagenCatalogo(archivo, carpeta);
       asignarUrl(url);
-      mostrarExito('Imagen subida correctamente.');
+      mostrarExito('Imagen subida correctamente. Recuerda guardar los cambios.');
     } catch (err) {
       mostrarError(err, 'No se pudo subir la imagen.');
     } finally {
@@ -911,6 +911,15 @@ export function DashboardAdmin() {
                       <label className="block text-xs font-extrabold uppercase">
                         Fotografía del producto
                       </label>
+                      {nuevoProdImagenUrl && (
+                        <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                          <img
+                            src={nuevoProdImagenUrl}
+                            alt="Vista previa del producto"
+                            className="max-h-40 w-auto object-contain rounded-xl"
+                          />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="url"
@@ -926,13 +935,15 @@ export function DashboardAdmin() {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) =>
-                              manejarSubidaArchivo(
-                                e.target.files?.[0],
+                            onChange={async (e) => {
+                              const archivo = e.target.files?.[0];
+                              e.target.value = '';
+                              await manejarSubidaArchivo(
+                                archivo,
                                 'productos',
                                 setNuevoProdImagenUrl
-                              )
-                            }
+                              );
+                            }}
                           />
                         </label>
                       </div>
@@ -1158,6 +1169,15 @@ export function DashboardAdmin() {
 
                     <div className="space-y-2">
                       <label className="block text-xs font-extrabold uppercase">Imagen</label>
+                      {nuevoEvImagenUrl && (
+                        <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                          <img
+                            src={nuevoEvImagenUrl}
+                            alt="Vista previa del evento"
+                            className="max-h-40 w-auto object-contain rounded-xl"
+                          />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="url"
@@ -1173,13 +1193,15 @@ export function DashboardAdmin() {
                             type="file"
                             accept="image/*"
                             className="hidden"
-                            onChange={(e) =>
-                              manejarSubidaArchivo(
-                                e.target.files?.[0],
+                            onChange={async (e) => {
+                              const archivo = e.target.files?.[0];
+                              e.target.value = '';
+                              await manejarSubidaArchivo(
+                                archivo,
                                 'eventos',
                                 setNuevoEvImagenUrl
-                              )
-                            }
+                              );
+                            }}
                           />
                         </label>
                       </div>
@@ -1212,9 +1234,18 @@ export function DashboardAdmin() {
                         key={ev.id}
                         className="card-artesanal rounded-2xl p-4 flex items-start justify-between gap-3"
                       >
-                        <div className="min-w-0">
-                          <h3 className="font-display font-bold text-base">{ev.titulo}</h3>
-                          <p className="text-xs text-[#5C3422] mt-0.5">{ev.resumen}</p>
+                        <div className="flex items-start gap-3 min-w-0">
+                          {ev.imagen_url && (
+                            <img
+                              src={ev.imagen_url}
+                              alt={ev.titulo}
+                              className="w-16 h-16 rounded-xl object-cover border border-[#3B1E12] shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <h3 className="font-display font-bold text-base">{ev.titulo}</h3>
+                            <p className="text-xs text-[#5C3422] mt-0.5">{ev.resumen}</p>
+                          </div>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
@@ -1462,6 +1493,15 @@ export function DashboardAdmin() {
                 <label className="block text-xs font-extrabold uppercase">
                   Fotografía del producto
                 </label>
+                {editProdDraft.imagenUrl && (
+                  <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                    <img
+                      src={editProdDraft.imagenUrl}
+                      alt="Vista previa del producto"
+                      className="max-h-40 w-auto object-contain rounded-xl"
+                    />
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="url"
@@ -1479,11 +1519,13 @@ export function DashboardAdmin() {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) =>
-                        manejarSubidaArchivo(e.target.files?.[0], 'productos', (url) =>
+                      onChange={async (e) => {
+                        const archivo = e.target.files?.[0];
+                        e.target.value = '';
+                        await manejarSubidaArchivo(archivo, 'productos', (url) =>
                           setEditProdDraft((prev) => (prev ? { ...prev, imagenUrl: url } : prev))
-                        )
-                      }
+                        );
+                      }}
                     />
                   </label>
                 </div>
@@ -1637,6 +1679,15 @@ export function DashboardAdmin() {
 
               <div className="space-y-2">
                 <label className="block text-xs font-extrabold uppercase">Imagen</label>
+                {editEvDraft.imagenUrl && (
+                  <div className="w-full max-h-44 rounded-2xl overflow-hidden border-2 border-[#3B1E12] bg-[#F5EAE0] flex items-center justify-center p-2">
+                    <img
+                      src={editEvDraft.imagenUrl}
+                      alt="Vista previa del evento"
+                      className="max-h-40 w-auto object-contain rounded-xl"
+                    />
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="url"
@@ -1654,11 +1705,13 @@ export function DashboardAdmin() {
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) =>
-                        manejarSubidaArchivo(e.target.files?.[0], 'eventos', (url) =>
+                      onChange={async (e) => {
+                        const archivo = e.target.files?.[0];
+                        e.target.value = '';
+                        await manejarSubidaArchivo(archivo, 'eventos', (url) =>
                           setEditEvDraft((prev) => (prev ? { ...prev, imagenUrl: url } : prev))
-                        )
-                      }
+                        );
+                      }}
                     />
                   </label>
                 </div>
