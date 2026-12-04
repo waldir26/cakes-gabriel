@@ -154,7 +154,6 @@ export function CatalogoSection({
             {productosFiltrados.map((producto) => {
               const variantes = producto.producto_variantes || [];
               const tieneMultiplesOpciones = variantes.length > 1;
-              const textoAccion = tieneMultiplesOpciones ? 'Elegir tamaño' : 'Seleccionar';
               const precios = variantes.map((v) => v.precio);
               const precioMenor = precios.length > 0 ? Math.min(...precios) : null;
               const estado = resumenEstadoProducto(producto);
@@ -226,7 +225,7 @@ export function CatalogoSection({
                       </div>
 
                       <span className="w-full sm:w-auto justify-center inline-flex items-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#E8F3FD] text-[#3B1E12] text-[11px] sm:text-xs font-extrabold border-2 border-[#3B1E12] shrink-0">
-                        {textoAccion}
+                        Seleccionar
                       </span>
                     </div>
                   </div>
