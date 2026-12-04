@@ -1,4 +1,4 @@
-import { Clock, ExternalLink, MapPin } from 'lucide-react';
+import { Clock, MapPin } from 'lucide-react';
 import type { ConfiguracionNegocio } from '../../types/catalogo';
 import { crearUrlWhatsApp } from '../../utils/whatsapp';
 import {
@@ -13,13 +13,11 @@ interface ContactoUbicacionSectionProps {
 }
 
 const MAPS_EMBED_POR_DEFECTO =
-  'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d993.657626350686!2d-88.11919334001263!3d13.722231007071496!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e1!3m2!1ses-419!2ssv!4v1796229379154!5m2!1ses-419!2ssv';
-const MAPS_LINK_POR_DEFECTO = 'https://maps.app.goo.gl/PC635iNENEX9QXzF7';
+  'https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d530.3531757640544!2d-88.11939795543306!3d13.722274565308533!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTPCsDQzJzIwLjQiTiA4OMKwMDcnMDguOSJX!5e1!3m2!1ses-419!2ssv!4v1796409232591!5m2!1ses-419!2ssv';
 const FACEBOOK_POR_DEFECTO = 'https://www.facebook.com/profile.php?id=61593947443249';
 const DIRECCION_POR_DEFECTO = 'Chilanga, Morazán, El Salvador';
 
 export function ContactoUbicacionSection({ configuracion }: ContactoUbicacionSectionProps) {
-  const mapsUrl = configuracion.maps_url?.trim() || MAPS_LINK_POR_DEFECTO;
   const facebookUrl = configuracion.facebook_url?.trim() || FACEBOOK_POR_DEFECTO;
   const instagramUrl = configuracion.instagram_url?.trim() || '';
   const tiktokUrl = configuracion.tiktok_url?.trim() || '';
@@ -129,28 +127,16 @@ export function ContactoUbicacionSection({ configuracion }: ContactoUbicacionSec
 
   const bloqueUbicacionYMapa = (
     <div className="h-full flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 px-1">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#F5EAE0] border-2 border-[#3B1E12] flex items-center justify-center shrink-0 mt-0.5">
-            <MapPin className="w-5 h-5 text-[#3B1E12]" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="font-display font-bold text-xl text-[#3B1E12] leading-tight">
-              Ubicación
-            </h3>
-            <p className="text-sm text-[#5C3422] mt-0.5 leading-relaxed">{direccionTexto}</p>
-          </div>
+      <div className="flex items-start gap-3 px-1 min-w-0">
+        <div className="w-10 h-10 rounded-xl bg-[#F5EAE0] border-2 border-[#3B1E12] flex items-center justify-center shrink-0 mt-0.5">
+          <MapPin className="w-5 h-5 text-[#3B1E12]" />
         </div>
-
-        <a
-          href={mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#E8F3FD] text-[#3B1E12] text-xs font-extrabold border-2 border-[#3B1E12] shadow-[2px_2px_0px_#3B1E12] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1E12]"
-        >
-          <span>Abrir en Maps</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        <div className="min-w-0">
+          <h3 className="font-display font-bold text-xl text-[#3B1E12] leading-tight">
+            Ubicación
+          </h3>
+          <p className="text-sm text-[#5C3422] mt-0.5 leading-relaxed">{direccionTexto}</p>
+        </div>
       </div>
 
       <div className="flex-1 min-h-[320px] sm:min-h-[400px] rounded-3xl overflow-hidden border-2 border-[#3B1E12] shadow-[6px_6px_0px_#3B1E12] bg-[#F5EAE0]">
@@ -160,7 +146,7 @@ export function ContactoUbicacionSection({ configuracion }: ContactoUbicacionSec
           className="w-full h-full min-h-[320px] sm:min-h-[400px] border-0"
           allowFullScreen
           loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
+          referrerPolicy="strict-origin-when-cross-origin"
         />
       </div>
     </div>
